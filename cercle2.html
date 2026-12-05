@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cercle Trigonométrique Interactif - GRMS</title>
+    
+    <!-- Polices -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Noto+Sans:wght@400;600;700&family=Viga&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --dark: #0D1B2E;
+            --orange: #F7941D;
+            --blue: #1C75BC;
+            --green: #34A853;
+            --bg: #F1F3F5;
+            --border: #DEE2E6;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background-color: var(--bg);
+            margin: 0; color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .banner {
+            background: var(--dark); color: white;
+            padding: 15px 40px; display: flex; align-items: center;
+            border-bottom: 4px solid var(--orange);
+        }
+        .banner-bar { width: 6px; height: 30px; background: var(--orange); margin-right: 15px; }
+        .banner h1 { font-family: 'Viga', sans-serif; margin: 0; font-size: 1.5rem; text-transform: uppercase; }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid var(--border); overflow: hidden;
+        }
+        .panel-header {
+            background: var(--dark); color: white; padding: 12px 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .viga { font-family: 'Viga', sans-serif; font-size: 1.1rem; }
+
+        .math-display {
+            padding: 20px;
+            text-align: center;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .formula-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 1.8rem;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .canvas-container {
+            position: relative;
+            background: white;
+            padding: 0px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+        canvas { 
+            max-width: 100%; 
+            height: auto; 
+            cursor: crosshair;
+        }
+
+        .instruction {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(13, 27, 46, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .label-group {
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .label-text { font-weight: 700; text-transform: uppercase; font-size: 0.85rem; color: #64748b; }
+        
+        /* Correction : Hauteur fixe pour éviter le saut de mise en page */
+        #badge-container {
+            height: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .exact-badge {
+            background: var(--green);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .legend {
+            padding: 15px 20px; 
+            border-top: 1px solid var(--border); 
+            font-size: 1rem; 
+            color: #475569; 
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="banner">
+        <div class="banner-bar"></div>
+        <h1>Cercle Trigonométrique Interactif</h1>
+    </header>
+
+    <div class="main-layout">
+        <div class="sidebar">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="viga"><i class="fa-solid fa-calculator"></i> Valeurs du Point P</div>
+                </div>
+                <div class="math-display">
+                    <div>
+                        <div class="label-group">
+                            <span class="label-text">Position Angulaire</span>
+                            <div id="badge-container"></div>
+                        </div>
+                        <div id="math-angle" class="formula-box">$$ \theta = 0^\circ = 0 \text{ rad} $$</div>
+                    </div>
+                    <div>
+                        <div class="label-group">
+                            <span class="label-text">Coordonnées</span>
+                        </div>
+                        <div id="math-coord" class="formula-box"></div>
+                    </div>
+                </div>
+                <div class="legend">
+                    <i class="fa-solid fa-circle-dot" style="color: var(--green)"></i> <span style="color: var(--green); font-weight: bold;">Vert</span> : Abscisse ($x = \cos \theta$)<br>
+                    <i class="fa-solid fa-circle-dot" style="color: var(--blue)"></i> <span style="color: var(--blue); font-weight: bold;">Bleu</span> : Ordonnée ($y = \sin \theta$)
+                </div>
+            </div>
+        </div>
+
+        <div class="panel canvas-container" id="container">
+            <div class="instruction"><i class="fa-solid fa-hand-pointer"></i> Déplacez le point orange</div>
+            <canvas id="trigoCanvas" width="800" height="800"></canvas>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('trigoCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    let currentAngle = 0;
+    let isDragging = false;
+
+    const exactValues = {
+        0:   { rad: "0", cos: "1", sin: "0" },
+        30:  { rad: "\\frac{\\pi}{6}", cos: "\\frac{\\sqrt{3}}{2}", sin: "\\frac{1}{2}" },
+        45:  { rad: "\\frac{\\pi}{4}", cos: "\\frac{\\sqrt{2}}{2}", sin: "\\frac{\\sqrt{2}}{2}" },
+        60:  { rad: "\\frac{\\pi}{3}", cos: "\\frac{1}{2}", sin: "\\frac{\\sqrt{3}}{2}" },
+        90:  { rad: "\\frac{\\pi}{2}", cos: "0", sin: "1" },
+        120: { rad: "\\frac{2\\pi}{3}", cos: "-\\frac{1}{2}", sin: "\\frac{\\sqrt{3}}{2}" },
+        135: { rad: "\\frac{3\\pi}{4}", cos: "-\\frac{\\sqrt{2}}{2}", sin: "\\frac{\\sqrt{2}}{2}" },
+        150: { rad: "\\frac{5\\pi}{6}", cos: "-\\frac{\\sqrt{3}}{2}", sin: "\\frac{1}{2}" },
+        180: { rad: "\\pi", cos: "-1", sin: "0" },
+        210: { rad: "\\frac{7\\pi}{6}", cos: "-\\frac{\\sqrt{3}}{2}", sin: "-\\frac{1}{2}" },
+        225: { rad: "\\frac{5\\pi}{4}", cos: "-\\frac{\\sqrt{2}}{2}", sin: "-\\frac{\\sqrt{2}}{2}" },
+        240: { rad: "\\frac{4\\pi}{3}", cos: "-\\frac{1}{2}", sin: "-\\frac{\\sqrt{3}}{2}" },
+        270: { rad: "\\frac{3\\pi}{2}", cos: "0", sin: "-1" },
+        300: { rad: "\\frac{5\\pi}{3}", cos: "\\frac{1}{2}", sin: "-\\frac{\\sqrt{3}}{2}" },
+        315: { rad: "\\frac{7\\pi}{4}", cos: "\\frac{\\sqrt{2}}{2}", sin: "-\\frac{\\sqrt{2}}{2}" },
+        330: { rad: "\\frac{11\\pi}{6}", cos: "\\frac{\\sqrt{3}}{2}", sin: "-\\frac{1}{2}" },
+        360: { rad: "2\\pi", cos: "1", sin: "0" }
+    };
+
+    function init() {
+        canvas.addEventListener('mousedown', startDrag);
+        window.addEventListener('mousemove', drag);
+        window.addEventListener('mouseup', stopDrag);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrag(e.touches[0]); }, {passive: false});
+        window.addEventListener('touchmove', (e) => { drag(e.touches[0]); }, {passive: false});
+        window.addEventListener('touchend', stopDrag);
+        update();
+    }
+
+    function startDrag(e) {
+        isDragging = true;
+        const rect = canvas.getBoundingClientRect();
+        updateFromPosition((e.clientX - rect.left) * (canvas.width / rect.width), (e.clientY - rect.top) * (canvas.height / rect.height));
+    }
+
+    function drag(e) {
+        if (!isDragging) return;
+        const rect = canvas.getBoundingClientRect();
+        updateFromPosition((e.clientX - rect.left) * (canvas.width / rect.width), (e.clientY - rect.top) * (canvas.height / rect.height));
+    }
+
+    function stopDrag() { isDragging = false; }
+
+    function updateFromPosition(x, y) {
+        const CX = canvas.width / 2, CY = canvas.height / 2;
+        let angleDeg = Math.round(Math.atan2(-(y - CY), x - CX) * (180 / Math.PI));
+        if (angleDeg < 0) angleDeg += 360;
+        
+        for (let rem in exactValues) { 
+            if (Math.abs(angleDeg - rem) < 3.5) { 
+                angleDeg = parseInt(rem); 
+                break; 
+            } 
+        }
+        currentAngle = angleDeg;
+        update();
+    }
+
+    function update() {
+        const badgeCont = document.getElementById('badge-container');
+        const mathAngle = document.getElementById('math-angle');
+        const mathCoord = document.getElementById('math-coord');
+
+        let formulaText = "";
+        
+        if (exactValues[currentAngle]) {
+            const data = exactValues[currentAngle];
+            badgeCont.innerHTML = '<span class="exact-badge">ANGLE REMARQUABLE</span>';
+            mathAngle.innerHTML = `$$ \\theta = ${currentAngle}^\\circ = ${data.rad} \\text{ rad} $$`;
+            formulaText = `$$ P\\left(${data.rad}\\right) = \\left( \\color{#34A853}{${data.cos}}, \\color{#1C75BC}{${data.sin}} \\right) $$`;
+        } else {
+            badgeCont.innerHTML = '';
+            const radVal = (currentAngle * Math.PI / 180).toFixed(3);
+            const cosVal = Math.cos(currentAngle * Math.PI / 180).toFixed(3);
+            const sinVal = Math.sin(currentAngle * Math.PI / 180).toFixed(3);
+            
+            mathAngle.innerHTML = `$$ \\theta = ${currentAngle}^\\circ \\approx ${radVal} \\text{ rad} $$`;
+            formulaText = `$$ P(${radVal}) \\approx (\\color{#34A853}{${cosVal}}, \\color{#1C75BC}{${sinVal}}) $$`;
+        }
+        
+        mathCoord.innerHTML = formulaText;
+        if (window.MathJax) MathJax.typesetPromise([mathAngle, mathCoord]);
+        draw();
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height, CX = W/2, CY = H/2, R = 280;
+        ctx.clearRect(0, 0, W, H);
+
+        // --- AXES ---
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(50, CY); ctx.lineTo(W-50, CY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(CX, 50); ctx.lineTo(CX, H-50); ctx.stroke();
+
+        // --- CERCLE ---
+        ctx.strokeStyle = "#0D1B2E"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.stroke();
+
+        // --- ANGLES REMARQUABLES ---
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        Object.keys(exactValues).forEach(deg => {
+            const a = parseInt(deg);
+            const rad = a * (Math.PI / 180);
+            const px = CX + Math.cos(rad) * R;
+            const py = CY - Math.sin(rad) * R;
+            ctx.fillStyle = (a === currentAngle) ? "#F7941D" : "#cbd5e1";
+            ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fill();
+            
+            if (a !== 360) {
+                const lx = CX + Math.cos(rad) * (R + 45);
+                const ly = CY - Math.sin(rad) * (R + 45);
+                ctx.font = (a === currentAngle) ? "800 20px Noto Sans" : "600 17px Noto Sans";
+                ctx.fillStyle = (a === currentAngle) ? "#F7941D" : "#94a3b8";
+                ctx.fillText(a + "°", lx, ly);
+            }
+        });
+
+        // --- ÉTAT ACTUEL ---
+        const rad = currentAngle * (Math.PI / 180);
+        const cosV = Math.cos(rad);
+        const sinV = Math.sin(rad);
+        const tx = CX + cosV * R;
+        const ty = CY - sinV * R;
+
+        ctx.setLineDash([8, 8]);
+        
+        // Projection X (Vert)
+        ctx.strokeStyle = "#34A853"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, CY); ctx.stroke();
+        
+        // Projection Y (Bleu)
+        ctx.strokeStyle = "#1C75BC";
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(CX, ty); ctx.stroke();
+        
+        ctx.setLineDash([]);
+
+        // Coordonnées textuelles sur les axes
+        ctx.font = "bold 22px DM Mono";
+        
+        ctx.fillStyle = "#34A853";
+        ctx.textAlign = "center";
+        ctx.fillText(cosV.toFixed(2), tx, CY + (ty > CY ? -25 : 35));
+        
+        ctx.fillStyle = "#1C75BC";
+        ctx.textAlign = (tx > CX) ? "right" : "left";
+        ctx.fillText(sinV.toFixed(2), CX + (tx > CX ? -20 : 20), ty);
+
+        // Rayon et Arc
+        ctx.strokeStyle = "#0D1B2E"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.strokeStyle = "#F7941D"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(CX, CY, 65, 0, -rad, true); ctx.stroke();
+
+        // Le Point P
+        ctx.fillStyle = "#F7941D"; ctx.strokeStyle = "white"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(tx, ty, 15, 0, 7); ctx.fill(); ctx.stroke();
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
