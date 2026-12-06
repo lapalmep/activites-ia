@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>110 polynômes à factoriser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Viga&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bleu: #3b6cd1;
+    --fonce: #1a1a2e;
+    --gris: #555;
+    --bordure: #e0e0e8;
+    --tab-bordure: #b3c8f5;
+    --tab-entete: #c7d7f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 16px 48px;
+    background: #f4f6f9;
+    color: var(--fonce);
+    font-family: 'Noto Sans', sans-serif;
+  }
+  .page { max-width: 900px; margin: 0 auto; position: relative; }
+
+  /* En-tête */
+  .ligne { width: 24px; height: 2px; background: var(--bleu); margin-bottom: 8px; }
+  .label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bleu); font-weight: 600; margin-bottom: 4px; }
+  h1 { font-family: 'Viga', sans-serif; font-weight: 400; font-size: 2.3rem; line-height: 1.15; margin: 0 0 8px; }
+  .chapeau { color: var(--gris); font-size: 1rem; margin: 0 0 28px; }
+  .btn-credit {
+    position: absolute; top: 0; right: 0;
+    background: none; border: none; padding: 6px; cursor: pointer;
+    color: var(--gris); font-size: 1.3rem; line-height: 1;
+    transition: transform .2s, color .2s;
+  }
+  .btn-credit:hover { transform: rotate(-15deg) scale(1.1); color: var(--bleu); }
+
+  /* Citation : bulle sans ombre, guillemet en haut à gauche */
+  .citation { margin: 0 0 32px; max-width: 680px; }
+  .bulle {
+    position: relative;
+    background: #dde8fb;
+    border-radius: 16px;
+    padding: 22px 28px 22px 56px;
+  }
+  .bulle::before {
+    content: "\201C";
+    position: absolute; left: 16px; top: 10px;
+    font-family: 'Viga', sans-serif; font-size: 2.6rem; line-height: 1;
+    color: var(--bleu);
+  }
+  .bulle::after {
+    content: "";
+    position: absolute; left: 40px; bottom: -12px;
+    border-left: 14px solid transparent;
+    border-top: 14px solid #dde8fb;
+  }
+  .bulle p {
+    margin: 0;
+    font-family: 'Viga', sans-serif; font-size: 1.2rem; line-height: 1.45;
+    color: var(--fonce);
+  }
+  .citation figcaption { margin: 16px 0 0 40px; font-size: .8rem; font-style: italic; color: var(--gris); }
+  .trad { color: #9aa0ab; }
+
+  /* Barre d'outils */
+  .barre {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--bordure); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 16px;
+  }
+  .barre .aide { font-size: .9rem; color: var(--gris); margin-right: auto; }
+  .barre .aide i { color: #d4a017; margin-right: 6px; }
+  .btn {
+    font-family: inherit; font-size: .9rem; border: none; border-radius: 4px;
+    padding: 8px 14px; cursor: pointer;
+  }
+  .btn i { margin-right: 6px; }
+  .btn-afficher { background: var(--bleu); color: #fff; }
+  .btn-afficher:hover { background: #2f5bb5; }
+  .btn-masquer { background: #e9ecef; color: #333; }
+  .btn-masquer:hover { background: #dde1e5; }
+
+  /* Tableau */
+  .carte { background: #fff; border: 1px solid var(--tab-bordure); border-radius: 12px; overflow: hidden; }
+  .defile { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  table tr > :first-child { border-left: none; }
+  table tr > :last-child { border-right: none; }
+  thead th { border-top: none; }
+  tbody tr:last-child td { border-bottom: none; }
+  th {
+    background: var(--tab-entete); border: 1px solid var(--tab-bordure);
+    font-family: 'Viga', sans-serif; font-weight: 400; color: var(--fonce);
+    padding: 14px 16px; text-align: left; font-size: 1rem;
+  }
+  th.num { width: 56px; text-align: center; }
+  td { border: 1px solid #dfe6f3; padding: 8px 16px; }
+  tbody tr:nth-child(even) td { background: #f8fafd; }
+  td.num { text-align: center; color: var(--bleu); font-weight: 600; }
+  td.sol { position: relative; cursor: pointer; color: var(--bleu); }
+  td.sol:hover { background: #eef4fc !important; }
+  td.sol .rep { visibility: hidden; }
+  td.sol .indice {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    color: #9aa5b5; font-style: italic; font-size: .9rem;
+  }
+  td.sol.visible .rep { visibility: visible; }
+  td.sol.visible .indice { display: none; }
+
+  /* Modal de crédits */
+  .modal-fond {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26, 26, 46, .55); z-index: 1000;
+    padding: 16px; overflow-y: auto;
+  }
+  .modal-fond.ouvert { display: block; }
+  .modal-carte {
+    background: #fff; border: 1px solid var(--bordure); border-radius: 10px;
+    max-width: 640px; margin: 40px auto; padding: 22px 24px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+  }
+  .modal-haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-haut h2 { font-family: 'Viga', sans-serif; font-weight: 400; font-size: 1.3rem; margin: 0; }
+  .modal-haut h2 i { color: var(--bleu); margin-right: 8px; }
+  .btn-x { background: none; border: none; font-size: 1.6rem; line-height: 1; color: var(--gris); cursor: pointer; padding: 2px 8px; }
+  .modal-label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bleu); font-weight: 600; margin: 16px 0 6px; }
+  .modal-carte textarea {
+    width: 100%; font-family: 'Noto Sans', sans-serif; font-size: .85rem; line-height: 1.45;
+    color: var(--fonce); background: #f8fafd; border: 1px solid var(--tab-bordure);
+    border-radius: 6px; padding: 10px; resize: vertical;
+  }
+  .modal-bas { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-copier { font-family: inherit; font-weight: 600; font-size: .9rem; color: #fff; background: var(--bleu); border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  .btn-copier i { margin-right: 6px; }
+  .msg { font-size: .85rem; color: #6aaa1e; }
+  .btn-fermer { font-family: inherit; font-size: .9rem; color: var(--gris); background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 8px 14px; cursor: pointer; margin-left: auto; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.7rem; }
+    .bulle { padding: 18px 18px 18px 48px; }
+    .bulle::before { left: 12px; }
+    .bulle p { font-size: 1.05rem; }
+    .barre .aide { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <button type="button" class="btn-credit" id="btnCredit" title="Crédits et prompt" aria-label="Crédits et prompt">
+    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+  </button>
+
+  <div class="ligne"></div>
+  <div class="label">Exercices — Factorisation</div>
+  <h1>110 polynômes à factoriser</h1>
+  <p class="chapeau">Factorise complètement chacun des polynômes suivants.</p>
+
+  <figure class="citation">
+    <div class="bulle">
+      <p>La seule façon d'apprendre les mathématiques, c'est de faire des mathématiques.</p>
+    </div>
+<figcaption>— Paul Halmos, mathématicien <span class="trad">(traduction libre)</span></figcaption>
+  </figure>
+
+  <div class="barre">
+    <span class="aide"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i>Cliquez sur une réponse dans le tableau pour la révéler/masquer.</span>
+    <button type="button" class="btn btn-afficher" id="btnAfficher"><i class="fa-solid fa-eye" aria-hidden="true"></i>Tout afficher</button>
+    <button type="button" class="btn btn-masquer" id="btnMasquer"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i>Tout masquer</button>
+  </div>
+
+  <div class="carte"><div class="defile">
+    <table>
+      <thead>
+        <tr><th class="num">#</th><th>Polynôme</th><th>Factorisation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td>\( 16x^2 - 10x - 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(8x + 3)(x - 1) \)</span></td></tr>
+        <tr><td class="num">2</td><td>\( 8x^2 + 6x - 5 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x + 5)(2x - 1) \)</span></td></tr>
+        <tr><td class="num">3</td><td>\( 4x^2 + 36x + 81 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 9)^2 \)</span></td></tr>
+        <tr><td class="num">4</td><td>\( 20x^2 - 7x - 3 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x + 1)(5x - 3) \)</span></td></tr>
+        <tr><td class="num">5</td><td>\( 14x^2 - 38x - 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(7x + 2)(x - 3) \)</span></td></tr>
+        <tr><td class="num">6</td><td>\( x^2 + 6x + 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 3 - \sqrt{5})(x + 3 + \sqrt{5}) \)</span></td></tr>
+        <tr><td class="num">7</td><td>\( 2x^2 + 12x + 14 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(x + 3 - \sqrt{2})(x + 3 + \sqrt{2}) \)</span></td></tr>
+        <tr><td class="num">8</td><td>\( 12x^2 + 29x + 14 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 2)(4x + 7) \)</span></td></tr>
+        <tr><td class="num">9</td><td>\( xy + 3x + 2y + 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 2)(y + 3) \)</span></td></tr>
+        <tr><td class="num">10</td><td>\( 10x^2 + 11x + 3 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 3)(2x + 1) \)</span></td></tr>
+        <tr><td class="num">11</td><td>\( 20x^2 - 60x + 45 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 5(2x - 3)^2 \)</span></td></tr>
+        <tr><td class="num">12</td><td>\( 4x^2 + 4x + 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 1)^2 \)</span></td></tr>
+        <tr><td class="num">13</td><td>\( 6x^2 - 11x - 7 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 7)(2x + 1) \)</span></td></tr>
+        <tr><td class="num">14</td><td>\( 9x^2 + 30x + 25 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 5)^2 \)</span></td></tr>
+        <tr><td class="num">15</td><td>\( x^2 + 24x + 144 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 12)^2 \)</span></td></tr>
+        <tr><td class="num">16</td><td>\( 5x^2 + 40x + 80 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 5(x + 4)^2 \)</span></td></tr>
+        <tr><td class="num">17</td><td>\( 21x^2 + 8x - 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (7x - 2)(3x + 2) \)</span></td></tr>
+        <tr><td class="num">18</td><td>\( x^2 - 4x + 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x - 2 - \sqrt{3})(x - 2 + \sqrt{3}) \)</span></td></tr>
+        <tr><td class="num">19</td><td>\( 9x^2 - 21x + 10 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 5)(3x - 2) \)</span></td></tr>
+        <tr><td class="num">20</td><td>\( 25x^2 - 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 2)(5x - 2) \)</span></td></tr>
+        <tr><td class="num">21</td><td>\( 15x^2 + 8x - 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 6)(3x - 2) \)</span></td></tr>
+        <tr><td class="num">22</td><td>\( 28x^2 + 28x + 7 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 7(2x + 1)^2 \)</span></td></tr>
+        <tr><td class="num">23</td><td>\( x^2 + 14x + 49 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 7)^2 \)</span></td></tr>
+        <tr><td class="num">24</td><td>\( 8x^2 + 32x + 30 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(2x + 5)(2x + 3) \)</span></td></tr>
+        <tr><td class="num">25</td><td>\( 3x^2 - 36x + 108 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(x - 6)^2 \)</span></td></tr>
+        <tr><td class="num">26</td><td>\( 18x^2 + 27x + 10 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (6x + 5)(3x + 2) \)</span></td></tr>
+        <tr><td class="num">27</td><td>\( 12x^2 + 5x - 2 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x - 1)(3x + 2) \)</span></td></tr>
+        <tr><td class="num">28</td><td>\( 9x^2 - 24x + 16 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 4)^2 \)</span></td></tr>
+        <tr><td class="num">29</td><td>\( 3x^3 - 6x^2 + 15x - 30 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(x^2 + 5)(x - 2) \)</span></td></tr>
+        <tr><td class="num">30</td><td>\( 12x^2 - 3 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(2x + 1)(2x - 1) \)</span></td></tr>
+        <tr><td class="num">31</td><td>\( 15x^2 - 42x + 24 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(5x - 4)(x - 2) \)</span></td></tr>
+        <tr><td class="num">32</td><td>\( 4x^2 + 20x + 25 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 5)^2 \)</span></td></tr>
+        <tr><td class="num">33</td><td>\( x^2 + 4x - 8 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 2 - 2\sqrt{3})(x + 2 + 2\sqrt{3}) \)</span></td></tr>
+        <tr><td class="num">34</td><td>\( 15x^2 + 14x - 8 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 4)(5x - 2) \)</span></td></tr>
+        <tr><td class="num">35</td><td>\( 4x^2 - 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 3)(2x - 3) \)</span></td></tr>
+        <tr><td class="num">36</td><td>\( 4x^2 - 28x + 49 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x - 7)^2 \)</span></td></tr>
+        <tr><td class="num">37</td><td>\( 9x^2 + 9x - 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 1)(3x + 4) \)</span></td></tr>
+        <tr><td class="num">38</td><td>\( 12x^2 - 60x + 75 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(2x - 5)^2 \)</span></td></tr>
+        <tr><td class="num">39</td><td>\( 3x^2 - 4x - 20 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 10)(x + 2) \)</span></td></tr>
+        <tr><td class="num">40</td><td>\( 2x^2 + 12x + 18 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(x + 3)^2 \)</span></td></tr>
+        <tr><td class="num">41</td><td>\( 15x^2 + 4x - 32 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 8)(3x - 4) \)</span></td></tr>
+        <tr><td class="num">42</td><td>\( x^2 + 8x + 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 4 - \sqrt{7})(x + 4 + \sqrt{7}) \)</span></td></tr>
+        <tr><td class="num">43</td><td>\( 49x^2 - 28x + 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (7x - 2)^2 \)</span></td></tr>
+        <tr><td class="num">44</td><td>\( 6x^2 - 17x + 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 4)(2x - 3) \)</span></td></tr>
+        <tr><td class="num">45</td><td>\( x^2 - 16 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 4)(x - 4) \)</span></td></tr>
+        <tr><td class="num">46</td><td>\( 16x^2 - 49 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x + 7)(4x - 7) \)</span></td></tr>
+        <tr><td class="num">47</td><td>\( 10x^2 - 17x + 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x - 6)(2x - 1) \)</span></td></tr>
+        <tr><td class="num">48</td><td>\( 6xy - 4x + 9y - 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 3)(3y - 2) \)</span></td></tr>
+        <tr><td class="num">49</td><td>\( 3x^2 - 12x + 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(x - 2)^2 \)</span></td></tr>
+        <tr><td class="num">50</td><td>\( 9x^2 - 25 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 5)(3x - 5) \)</span></td></tr>
+        <tr><td class="num">51</td><td>\( 5x^2 + 22x + 21 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 7)(x + 3) \)</span></td></tr>
+        <tr><td class="num">52</td><td>\( 10x^2 - 7x - 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x - 3)(5x + 4) \)</span></td></tr>
+        <tr><td class="num">53</td><td>\( 8x^2 - 8x + 2 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(2x - 1)^2 \)</span></td></tr>
+        <tr><td class="num">54</td><td>\( 21x^2 + 54x + 24 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(7x + 4)(x + 2) \)</span></td></tr>
+        <tr><td class="num">55</td><td>\( 25x^2 + 20x + 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 2)^2 \)</span></td></tr>
+        <tr><td class="num">56</td><td>\( x^2 - 6x - 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x - 3 - 3\sqrt{2})(x - 3 + 3\sqrt{2}) \)</span></td></tr>
+        <tr><td class="num">57</td><td>\( 25x^2 + 5x - 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x - 2)(5x + 3) \)</span></td></tr>
+        <tr><td class="num">58</td><td>\( 36x^2 - 12x + 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (6x - 1)^2 \)</span></td></tr>
+        <tr><td class="num">59</td><td>\( 15x^2 + 55x + 50 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 5(3x + 5)(x + 2) \)</span></td></tr>
+        <tr><td class="num">60</td><td>\( xy - 5x + 4y - 20 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 4)(y - 5) \)</span></td></tr>
+        <tr><td class="num">61</td><td>\( x^3 + 2x^2 + 3x + 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x^2 + 3)(x + 2) \)</span></td></tr>
+        <tr><td class="num">62</td><td>\( x^2 - 81 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 9)(x - 9) \)</span></td></tr>
+        <tr><td class="num">63</td><td>\( 9x^2 - 6x + 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 1)^2 \)</span></td></tr>
+        <tr><td class="num">64</td><td>\( 49x^2 - 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (7x + 1)(7x - 1) \)</span></td></tr>
+        <tr><td class="num">65</td><td>\( 9x^2 - 42x + 49 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 7)^2 \)</span></td></tr>
+        <tr><td class="num">66</td><td>\( 3x^2 - 12x - 6 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(x - 2 - \sqrt{6})(x - 2 + \sqrt{6}) \)</span></td></tr>
+        <tr><td class="num">67</td><td>\( 36x^2 + 60x + 25 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (6x + 5)^2 \)</span></td></tr>
+        <tr><td class="num">68</td><td>\( 20x^2 - 65x + 45 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 5(4x - 9)(x - 1) \)</span></td></tr>
+        <tr><td class="num">69</td><td>\( 12x^2 + 19x - 21 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 7)(4x - 3) \)</span></td></tr>
+        <tr><td class="num">70</td><td>\( 16x^2 + 40x + 25 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x + 5)^2 \)</span></td></tr>
+        <tr><td class="num">71</td><td>\( 10x^2 + 54x - 36 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(x + 6)(5x - 3) \)</span></td></tr>
+        <tr><td class="num">72</td><td>\( 12x^2 + 36x + 27 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(2x + 3)^2 \)</span></td></tr>
+        <tr><td class="num">73</td><td>\( 4x^2 - 12x + 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x - 3)^2 \)</span></td></tr>
+        <tr><td class="num">74</td><td>\( 50x^2 - 20x + 2 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(5x - 1)^2 \)</span></td></tr>
+        <tr><td class="num">75</td><td>\( 6x^2 + 17x + 5 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 1)(2x + 5) \)</span></td></tr>
+        <tr><td class="num">76</td><td>\( 3x^2 - 75 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(x + 5)(x - 5) \)</span></td></tr>
+        <tr><td class="num">77</td><td>\( 25x^2 - 30x + 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x - 3)^2 \)</span></td></tr>
+        <tr><td class="num">78</td><td>\( 18x^2 - 24x + 8 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(3x - 2)^2 \)</span></td></tr>
+        <tr><td class="num">79</td><td>\( 2x^3 + 3x^2 + 8x + 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x^2 + 4)(2x + 3) \)</span></td></tr>
+        <tr><td class="num">80</td><td>\( x^2 - 18x + 81 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x - 9)^2 \)</span></td></tr>
+        <tr><td class="num">81</td><td>\( 8x^2 + 40x + 50 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(2x + 5)^2 \)</span></td></tr>
+        <tr><td class="num">82</td><td>\( 10xy - 5x + 20y - 10 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 5(x + 2)(2y - 1) \)</span></td></tr>
+        <tr><td class="num">83</td><td>\( 6x^2 - 29x - 5 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (6x + 1)(x - 5) \)</span></td></tr>
+        <tr><td class="num">84</td><td>\( 3xy - 12x - 2y + 8 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x - 2)(y - 4) \)</span></td></tr>
+        <tr><td class="num">85</td><td>\( 16x^2 + 8x + 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x + 1)^2 \)</span></td></tr>
+        <tr><td class="num">86</td><td>\( 6x^2 - 60x + 150 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 6(x - 5)^2 \)</span></td></tr>
+        <tr><td class="num">87</td><td>\( 2xy + 6x - y - 3 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x - 1)(y + 3) \)</span></td></tr>
+        <tr><td class="num">88</td><td>\( 25x^2 - 10x + 1 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x - 1)^2 \)</span></td></tr>
+        <tr><td class="num">89</td><td>\( x^2 - 10x + 23 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x - 5 - \sqrt{2})(x - 5 + \sqrt{2}) \)</span></td></tr>
+        <tr><td class="num">90</td><td>\( 12x^2 - 11x - 15 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x + 3)(3x - 5) \)</span></td></tr>
+        <tr><td class="num">91</td><td>\( 4x^2 + 22x + 24 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(2x + 3)(x + 4) \)</span></td></tr>
+        <tr><td class="num">92</td><td>\( x^2 - 10x + 25 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x - 5)^2 \)</span></td></tr>
+        <tr><td class="num">93</td><td>\( 18x^2 + 48x + 32 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(3x + 4)^2 \)</span></td></tr>
+        <tr><td class="num">94</td><td>\( 2x^2 - 18 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(x + 3)(x - 3) \)</span></td></tr>
+        <tr><td class="num">95</td><td>\( 6x^2 + 13x - 15 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (6x - 5)(x + 3) \)</span></td></tr>
+        <tr><td class="num">96</td><td>\( 6x^2 - 10x - 16 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(3x - 8)(x + 1) \)</span></td></tr>
+        <tr><td class="num">97</td><td>\( 5x^2 + 20x - 20 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 5(x + 2 - 2\sqrt{2})(x + 2 + 2\sqrt{2}) \)</span></td></tr>
+        <tr><td class="num">98</td><td>\( 14x^2 - x - 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 1)(7x - 4) \)</span></td></tr>
+        <tr><td class="num">99</td><td>\( 9x^2 + 12x + 4 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (3x + 2)^2 \)</span></td></tr>
+        <tr><td class="num">100</td><td>\( 6x^2 + 19x - 7 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x + 7)(3x - 1) \)</span></td></tr>
+        <tr><td class="num">101</td><td>\( 8x^2 + 10x - 12 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(4x - 3)(x + 2) \)</span></td></tr>
+        <tr><td class="num">102</td><td>\( x^2 + 10x + 5 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 5 - 2\sqrt{5})(x + 5 + 2\sqrt{5}) \)</span></td></tr>
+        <tr><td class="num">103</td><td>\( 27x^2 + 18x + 3 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(3x + 1)^2 \)</span></td></tr>
+        <tr><td class="num">104</td><td>\( 2xy + 10x + 6y + 30 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 2(x + 3)(y + 5) \)</span></td></tr>
+        <tr><td class="num">105</td><td>\( 14x^2 + x - 3 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (7x - 3)(2x + 1) \)</span></td></tr>
+        <tr><td class="num">106</td><td>\( 6x^2 + 15x - 54 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( 3(2x + 9)(x - 2) \)</span></td></tr>
+        <tr><td class="num">107</td><td>\( 16x^2 - 24x + 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (4x - 3)^2 \)</span></td></tr>
+        <tr><td class="num">108</td><td>\( 25x^2 + 40x + 16 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (5x + 4)^2 \)</span></td></tr>
+        <tr><td class="num">109</td><td>\( 6x^2 - 31x + 18 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (2x - 9)(3x - 2) \)</span></td></tr>
+        <tr><td class="num">110</td><td>\( x^2 + 6x + 9 \)</td><td class="sol"><span class="indice">Cliquer pour voir</span><span class="rep">\( (x + 3)^2 \)</span></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</div>
+
+<div class="modal-fond" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitre">
+  <div class="modal-carte" id="modalCarte">
+    <div class="modal-haut">
+      <h2 id="modalTitre"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Crédits</h2>
+      <button type="button" class="btn-x" id="btnX" aria-label="Fermer">&times;</button>
+    </div>
+    <p style="margin:0">Pascal Lapalme, enseignant aidé par Claude AI</p>
+    <div class="modal-label">Prompt pour recréer cette page</div>
+    <textarea id="prompt" readonly rows="12">Crée une page HTML complète et autonome intitulée « 110 polynômes à factoriser », avec le label « Exercices — Factorisation » et le chapeau « Factorise complètement chacun des polynômes suivants. ». Sous le chapeau, présente la citation de Paul Halmos « La seule façon d'apprendre les mathématiques, c'est de faire des mathématiques. » (traduction libre) dans une bulle de dialogue bleu pâle (#dde8fb) d'environ 680 px de large, aux coins arrondis, sans ombre ni bordure, avec un guillemet ouvrant bleu en haut à gauche, le texte en Viga et une petite pointe vers le bas qui mène à « — Paul Halmos, mathématicien (traduction libre) » écrit en petit italique sous la bulle.
+
+Contenu : 110 polynômes à coefficients entiers, mélangés et numérotés de 1 à 110 :
+- 40 trinômes factorisables par produit-somme, de la forme (Ax ± B)(Cx ± D) avec a ≠ 1 et des signes variés, dont 12 avec une mise en évidence simple à faire d'abord;
+- 40 trinômes carrés parfaits (Ax ± B)², dont 15 « cachés » derrière une mise en évidence simple (facteur 2, 3, 5, 6 ou 7);
+- 10 trinômes factorisables seulement par complétion du carré (zéros irrationnels), avec a = 1 et b pair, dont 3 avec une mise en évidence simple et 4 dont le radical est à simplifier, par exemple x² + 4x − 8 = (x + 2 − 2√3)(x + 2 + 2√3);
+- 10 différences de carrés, dont 3 avec une mise en évidence simple;
+- 10 polynômes à 4 termes factorisables par mise en évidence double (7 en x et y, 3 en x³), dont 3 avec une mise en évidence simple à faire d'abord.
+Vérifie chaque factorisation en la développant.
+
+Présentation : au-dessus du tableau, une barre blanche avec une ampoule et le texte « Cliquez sur une réponse dans le tableau pour la révéler/masquer. », puis deux boutons à droite : « Tout afficher » (bleu, icône d'œil) et « Tout masquer » (gris, icône d'œil barré). Le tableau a trois colonnes (#, Polynôme, Factorisation) dans un cadre aux coins arrondis, avec un en-tête bleu moyen #c7d7f5 en Viga. Les solutions sont masquées et un clic sur une case révèle ou masque sa solution.
+
+Style : polices Google Viga (titres) et Noto Sans (texte); ligne bleue #3b6cd1 de 24 × 2 px au-dessus du label; H1 en Viga #1a1a2e; chapeau #555; formules en MathJax 3 (cdnjs). En haut à droite, ajoute une petite icône qui ouvre une fenêtre avec : « Activité originale : Pascal Lapalme (GRMS) », le nom de la personne qui a produit cette version et l'outil d'IA utilisé, ainsi que le texte complet de ce prompt, avec un bouton pour le copier.</textarea>
+    <div class="modal-bas">
+      <button type="button" class="btn-copier" id="btnCopier"><i class="fa-solid fa-copy" aria-hidden="true"></i>Copier le prompt</button>
+      <span class="msg" id="msg"></span>
+      <button type="button" class="btn-fermer" id="btnFermer">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Solutions : un clic révèle ou masque la solution de la case.
+var cases = document.querySelectorAll('td.sol');
+cases.forEach(function (td) {
+  td.addEventListener('click', function () { td.classList.toggle('visible'); });
+});
+document.getElementById('btnAfficher').addEventListener('click', function () {
+  cases.forEach(function (td) { td.classList.add('visible'); });
+});
+document.getElementById('btnMasquer').addEventListener('click', function () {
+  cases.forEach(function (td) { td.classList.remove('visible'); });
+});
+
+// Modal de crédits
+(function () {
+  var modal = document.getElementById('modal');
+  var carte = document.getElementById('modalCarte');
+  var btnCredit = document.getElementById('btnCredit');
+  var zone = document.getElementById('prompt');
+  var msg = document.getElementById('msg');
+
+  function ouvrir() { modal.classList.add('ouvert'); msg.textContent = ''; }
+  function fermer() { modal.classList.remove('ouvert'); btnCredit.focus(); }
+
+  btnCredit.addEventListener('click', ouvrir);
+  document.getElementById('btnX').addEventListener('click', fermer);
+  document.getElementById('btnFermer').addEventListener('click', fermer);
+  modal.addEventListener('click', function (e) { if (!carte.contains(e.target)) { fermer(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('ouvert')) { fermer(); }
+  });
+
+  function copieManuelle() {
+    zone.focus();
+    zone.select();
+    try {
+      document.execCommand('copy');
+      msg.textContent = 'Prompt copié.';
+    } catch (err) {
+      msg.textContent = 'Sélectionne le texte et copie-le (Ctrl+C).';
+    }
+  }
+  document.getElementById('btnCopier').addEventListener('click', function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(zone.value).then(function () {
+        msg.textContent = 'Prompt copié.';
+      }, copieManuelle);
+    } else {
+      copieManuelle();
+    }
+  });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+</body>
+</html>
