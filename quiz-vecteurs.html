@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — Chapitre 6 : Les vecteurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Viga&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, startup: { typeset: false } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js" async></script>
+<style>
+:root{--bleu:#3F6DB8;--rouge:#A0262B;--fonce:#141519;--lavande:#ECEFF8;--rose:#F7E9EA;--vert:#2E8B57;--vertpale:#E6F4EC;--gris:#6B7280;--bord:#E2E6EF}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans',sans-serif;color:var(--fonce);background:#F5F6FA;font-size:18px;line-height:1.5}
+header{background:#fff;border-bottom:4px solid transparent;border-image:linear-gradient(90deg,var(--bleu),var(--rouge)) 1;padding:14px 24px;display:flex;align-items:center;gap:14px}
+header .num{background:var(--bleu);color:#fff;font-family:'Viga';font-size:24px;border-radius:10px;padding:2px 12px}
+header h1{font-family:'Viga';font-weight:400;font-size:28px;margin:0}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+.carte{background:#fff;border:2px solid var(--bord);border-radius:16px;padding:24px 28px;margin-bottom:18px}
+h2{font-family:'Viga';font-weight:400;color:var(--bleu);font-size:26px;margin:0 0 12px}
+label.champ{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text]{font:inherit;padding:8px 12px;border:2px solid var(--bord);border-radius:10px;width:100%;max-width:360px}
+input[type=text]:focus{outline:none;border-color:var(--bleu)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 22px;cursor:pointer;background:var(--bleu);color:#fff;margin-top:16px}
+.btn:disabled{background:#B9C3DA;cursor:default}
+.btn.second{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+.barre{height:10px;background:var(--bord);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.barre div{height:100%;background:linear-gradient(90deg,var(--bleu),var(--rouge));transition:width .3s}
+.infos{display:flex;justify-content:space-between;color:var(--gris);font-size:15px;margin-bottom:14px}
+.theme{display:inline-block;background:var(--lavande);color:var(--bleu);font-size:14px;font-weight:600;border-radius:8px;padding:2px 10px;margin-bottom:10px}
+.enonce{font-size:19px;margin-bottom:14px}
+.fig{display:flex;justify-content:center;margin:8px 0 14px}
+.choix{display:flex;flex-direction:column;gap:10px}
+.choix button{font:inherit;text-align:left;background:#fff;border:2px solid var(--bord);border-radius:12px;padding:10px 16px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.choix button:hover:not(:disabled){border-color:var(--bleu)}
+.choix button.sel{border-color:var(--bleu);background:var(--lavande)}
+.choix button.bon{border-color:var(--vert);background:var(--vertpale)}
+.choix button.mauvais{border-color:var(--rouge);background:var(--rose)}
+.choix button:disabled{cursor:default;color:var(--fonce)}
+.lettre{flex:none;width:30px;height:30px;border-radius:8px;background:var(--bleu);color:#fff;font-family:'Viga';display:inline-flex;align-items:center;justify-content:center}
+.courte{display:flex;flex-wrap:wrap;gap:18px}
+.courte .f{display:flex;flex-direction:column}
+.courte input{max-width:200px}
+.courte input.bon{border-color:var(--vert);background:var(--vertpale)}
+.courte input.mauvais{border-color:var(--rouge);background:var(--rose)}
+.aide{color:var(--gris);font-size:14px;font-style:italic;margin-top:8px}
+.fb{border-radius:12px;padding:14px 18px;margin-top:16px;display:none}
+.fb.ok{display:block;background:var(--vertpale);border-left:6px solid var(--vert)}
+.fb.ko{display:block;background:var(--rose);border-left:6px solid var(--rouge)}
+.fb .titre{font-weight:700;margin-bottom:6px}
+.fb .demarche{margin-top:8px;padding-top:8px;border-top:1px dashed #C9CED9}
+.fb .demarche p{margin:4px 0}
+.fb em{color:#444}
+.score{font-family:'Viga';font-size:56px;color:var(--bleu);margin:4px 0}
+table.bilan{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+table.bilan th{background:var(--bleu);color:#fff;font-weight:600;padding:6px 8px;text-align:left}
+table.bilan td{border-bottom:1px solid var(--bord);padding:6px 8px;vertical-align:top}
+table.bilan td.ok{color:var(--vert);font-weight:700}
+table.bilan td.ko{color:var(--rouge);font-weight:700}
+.cache{display:none}
+.garde{display:flex;gap:14px;align-items:center;background:#FFF6E0;border:2px solid #E8B84A;border-radius:12px;padding:12px 16px;margin:14px 0}
+.garde i{font-size:30px;color:#B7861A}
+@media print{
+  body{background:#fff;font-size:12pt}
+  header,.noprint{display:none!important}
+  .carte{border:0;padding:0}
+  table.bilan th{background:#ddd;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><span class="num">6</span><h1>Quiz — Les vecteurs</h1></header>
+<main>
+
+<!-- Accueil -->
+<section id="accueil" class="carte">
+  <h2>Bienvenue!</h2>
+  <p>Ce quiz compte <b>30 questions</b> sur tout le chapitre des vecteurs : choix de réponses et réponses courtes. Après chaque question, tu verras si ta réponse est bonne, avec une explication.</p>
+  <div class="garde"><i class="fa-solid fa-calculator"></i><div><b>Avant de commencer :</b> vérifie que ta calculatrice est en mode <b>DEG</b> (degrés), et non en <b>RAD</b> (radians) ou en <b>GRAD</b> (grades). Sinon, tes réponses avec des angles seront fausses.</div></div>
+  <p class="aide" style="font-size:15px">Réponses numériques : écris la virgule ou le point (ex. 7,211). Garde tous les chiffres dans ta calculatrice et écris au moins trois décimales quand la réponse n'est pas entière.</p>
+  <div><button class="btn" id="btnDebut">Commencer le quiz</button></div>
+</section>
+
+<!-- Question -->
+<section id="quiz" class="cache">
+  <div class="barre"><div id="progres"></div></div>
+  <div class="infos"><span id="compteur"></span><span id="pointage"></span></div>
+  <div class="carte">
+    <span class="theme" id="theme"></span>
+    <div class="enonce" id="enonce"></div>
+    <div class="fig" id="fig"></div>
+    <div id="zone"></div>
+    <div class="fb" id="fb"></div>
+    <div class="noprint">
+      <button class="btn" id="btnValider" disabled>Valider</button>
+      <button class="btn cache" id="btnSuivante">Question suivante <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- Bilan -->
+<section id="fin" class="carte cache">
+  <h2>Bilan du quiz</h2>
+  <p id="identite"></p>
+  <div class="score" id="score"></div>
+  <p id="message"></p>
+  <table class="bilan">
+    <thead><tr><th>#</th><th>Thème</th><th>Ta réponse</th><th>Bonne réponse</th><th></th></tr></thead>
+    <tbody id="bilanCorps"></tbody>
+  </table>
+  <div class="noprint">
+    <button class="btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer le bilan</button>
+    <button class="btn second" onclick="location.reload()"><i class="fa-solid fa-rotate-left"></i> Recommencer</button>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================ OUTILS */
+const BLEU = '#3F6DB8', ROUGE = '#A0262B', FONCE = '#141519';
+function defs(){ return `<defs>${[['b',BLEU],['r',ROUGE],['f',FONCE]].map(([i,c])=>`<marker id="m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`; }
+function fl(x1,y1,x2,y2,c,m,w=3,dash=false){ return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#m${m})"${dash?' stroke-dasharray="7 5"':''}/>`; }
+function lab(x,y,t,c,s=18){ return `<text x="${x}" y="${y}" font-size="${s}" fill="${c}" font-family="Noto Serif, serif" font-style="italic" text-anchor="middle">${t}</text><text x="${x}" y="${y-s*0.85}" font-size="${s*0.75}" fill="${c}" text-anchor="middle">→</text>`; }
+function grille(cols, rows, sq){ let o=''; for(let i=0;i<=cols;i++) o+=`<line x1="${10+i*sq}" y1="10" x2="${10+i*sq}" y2="${10+rows*sq}" stroke="#D5DCEA"/>`; for(let j=0;j<=rows;j++) o+=`<line x1="10" y1="${10+j*sq}" x2="${10+cols*sq}" y2="${10+j*sq}" stroke="#D5DCEA"/>`; return o; }
+const svg = (w,h,c) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs()}${c}</svg>`;
+
+/* Affichage d'un nombre : entier, décimal court, ou trois décimales tronquées + … */
+function fmt(x){
+  if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x)).replace('-', '−');
+  for (const d of [1,2,3]) { const p = 10**d; if (Math.abs(x*p - Math.round(x*p)) < 1e-9) return x.toFixed(d).replace('.', ',').replace('-', '−'); }
+  const t = Math.trunc(x * 1000) / 1000;
+  return (x < 0 && t === 0 ? '−0,000' : t.toFixed(3).replace('.', ',').replace('-', '−')) + '…';
+}
+function lire(s){
+  if (s == null) return NaN;
+  s = s.trim().replace(/\s/g,'').replace('−','-').replace(/…|\.\.\./g,'').replace(',', '.').replace('°','');
+  if (s === '' || !/^[-+]?\d*\.?\d+$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+/* Tolérance : ±0,5 % (minimum 0,01 près de zéro) */
+function proche(v, cible){ if (isNaN(v)) return false; const tol = Math.max(Math.abs(cible) * 0.005, 0.01); return Math.abs(v - cible) <= tol; }
+function melange(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ============================================================ QUESTIONS
+   type 'qcm' : choix [{t, ok, fb}]
+   type 'court' : champs [{lab, rep:[valeurs acceptées]}], pieges [{v:[...], fb}]
+   demarche : explication affichée après la réponse */
+const Q = [
+/* ---------- 1. Définition */
+{ theme:'Définir un vecteur', type:'qcm',
+  enonce:'Laquelle de ces grandeurs est une grandeur <b>vectorielle</b>?',
+  choix:[
+    {t:'Un vent de 30 km/h qui souffle vers le nord-est', ok:true},
+    {t:'Une température de 30 °C', fb:'Une température n\'a pas de direction : c\'est une grandeur <b>scalaire</b> (un nombre et une unité).'},
+    {t:'Une masse de 30 kg', fb:'Une masse n\'a ni direction ni sens : c\'est une grandeur <b>scalaire</b>.'},
+    {t:'Une durée de 30 minutes', fb:'Une durée se décrit avec un seul nombre : c\'est une grandeur <b>scalaire</b>.'}],
+  demarche:'<p>Un vecteur a une <b>norme</b> (une grandeur), une <b>direction</b> et un <b>sens</b>. « 30 km/h vers le nord-est » donne les trois.</p>' },
+
+/* ---------- 2. Relations */
+{ theme:'Les relations entre les vecteurs', type:'qcm',
+  enonce:'Les vecteurs \\(\\vec u\\) et \\(\\vec v\\) ont la même norme et la même direction, mais des sens contraires. Ce sont des vecteurs…',
+  fig: () => svg(320,130, grille(9,3,32) + fl(42,90,202,42,BLEU,'b') + lab(110,52,'u',BLEU) + fl(298,58,138,106,ROUGE,'r') + lab(230,112,'v',ROUGE)),
+  choix:[
+    {t:'opposés', ok:true},
+    {t:'équipollents', fb:'Des vecteurs équipollents ont la même norme, la même direction <b>et le même sens</b>. Ici, les sens sont contraires.'},
+    {t:'orthogonaux', fb:'Des vecteurs orthogonaux sont perpendiculaires. Ici, ils sont parallèles (même direction).'},
+    {t:'colinéaires de même sens', fb:'Ils sont bien colinéaires (même direction), mais leurs sens sont <b>contraires</b>.'}],
+  demarche:'<p>Même norme, même direction, sens contraires : \\(\\vec v = -\\vec u\\). Ce sont des vecteurs <b>opposés</b>.</p>' },
+
+/* ---------- 3. Composantes à partir de deux points */
+{ theme:'Les composantes', type:'court',
+  enonce:'Soit les points \\(A(-2,\\ 5)\\) et \\(B(4,\\ 1)\\). Quelles sont les composantes de \\(\\overrightarrow{AB}\\)?',
+  champs:[{lab:'Composante en \\(x\\)', rep:[6]}, {lab:'Composante en \\(y\\)', rep:[-4]}],
+  pieges:[{v:[-6,4], fb:'Tu as calculé \\(A - B\\). Pour \\(\\overrightarrow{AB}\\), on fait <b>extrémité − origine</b> : \\(B - A\\).'},
+          {v:[2,6], fb:'Tu as additionné les coordonnées. Les composantes sont des <b>différences</b> : \\(x_B - x_A\\) et \\(y_B - y_A\\).'}],
+  demarche:'<p>\\(\\overrightarrow{AB} = (x_B - x_A,\\ y_B - y_A) = (4 - (-2),\\ 1 - 5) = (6,\\ {-}4)\\)</p>' },
+
+/* ---------- 4. Lire les composantes sur un quadrillage */
+{ theme:'Les composantes', type:'qcm',
+  enonce:'Quelles sont les composantes du vecteur \\(\\vec w\\)? (Chaque carreau vaut 1 unité.)',
+  fig: () => svg(300,230, grille(9,7,30) + fl(70,70,190,160,BLEU,'b',3.5) + lab(118,135,'w',BLEU,20)),
+  choix:[
+    {t:'\\((4,\\ {-}3)\\)', ok:true},
+    {t:'\\((4,\\ 3)\\)', fb:'Le vecteur <b>descend</b> : sa composante en \\(y\\) est négative.'},
+    {t:'\\((-3,\\ 4)\\)', fb:'Tu as inversé les composantes. On donne d\'abord le déplacement horizontal (\\(x\\)), puis le vertical (\\(y\\)).'},
+    {t:'\\((5,\\ {-}4)\\)', fb:'Compte les <b>carreaux</b> parcourus, pas les lignes croisées : 4 vers la droite et 3 vers le bas.'}],
+  demarche:'<p>De l\'origine à l\'extrémité : 4 carreaux vers la droite (\\(+4\\)) et 3 carreaux vers le bas (\\(-3\\)). Donc \\(\\vec w = (4,\\ {-}3)\\).</p>' },
+
+/* ---------- 5. Norme */
+{ theme:'La norme', type:'court',
+  enonce:'Calcule la norme du vecteur \\(\\vec u = (-5,\\ 12)\\).',
+  champs:[{lab:'\\(\\|\\vec u\\|\\)', rep:[13]}],
+  pieges:[{v:[7], fb:'On n\'additionne pas les composantes. On utilise Pythagore : \\(\\sqrt{x^2 + y^2}\\).'},
+          {v:[17], fb:'Les composantes sont les côtés d\'un triangle rectangle : la norme est l\'<b>hypoténuse</b>, pas la somme des côtés.'},
+          {v:[Math.sqrt(119)], fb:'Attention : \\((-5)^2 = 25\\), et non \\(-25\\). Un carré est toujours positif (mets les parenthèses dans ta calculatrice).'},
+          {v:[169], fb:'Tu as oublié la racine carrée : \\(\\|\\vec u\\| = \\sqrt{169}\\).'}],
+  demarche:'<p>\\(\\|\\vec u\\| = \\sqrt{(-5)^2 + 12^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13\\)</p>' },
+
+/* ---------- 6. Orientation, x < 0 */
+{ theme:'L\'orientation', type:'court',
+  enonce:'Calcule l\'orientation du vecteur \\(\\vec u = (-5,\\ 12)\\), en degrés.',
+  calc: U => [U.or(-5, 12)],
+  champs:[{lab:'\\(\\theta_{\\vec u}\\) (°)', rep:[112.61986494804043]}],
+  pieges:[{v:[-67.38013505195957], fb:'C\'est la réponse de la calculatrice, mais la composante en \\(x\\) est <b>négative</b> : le vecteur pointe vers la gauche. Il faut <b>ajouter 180°</b>.'},
+          {v:[67.38013505195957], fb:'Tu as ignoré le signe de \\(x\\). Le vecteur pointe vers la gauche et vers le haut (2<sup>e</sup> quadrant) : son orientation est entre 90° et 180°.'},
+          {v:[22.619864948040426], fb:'Tu as inversé le rapport. On calcule \\(\\tan^{-1}\\!\\left(\\frac{y}{x}\\right)\\), soit \\(\\frac{12}{-5}\\).'},
+          {v:[-22.619864948040426], fb:'Tu as inversé le rapport. On calcule \\(\\tan^{-1}\\!\\left(\\frac{y}{x}\\right)\\), soit \\(\\frac{12}{-5}\\).'}],
+  demarche:'<p>\\(\\tan^{-1}\\!\\left(\\frac{12}{-5}\\right) = -67{,}380\\ldots°\\) <em>(réponse de la calculatrice)</em></p><p>\\(x < 0\\) : on ajoute 180°. \\(\\theta_{\\vec u} = -67{,}380\\ldots° + 180° = 112{,}619\\ldots°\\)</p>' },
+
+/* ---------- 7. Orientation, x > 0 et y < 0 */
+{ theme:'L\'orientation', type:'court',
+  enonce:'Calcule l\'orientation du vecteur \\(\\vec v = (4,\\ {-}3)\\), en degrés.',
+  calc: U => [U.atan(-3/4)],
+  champs:[{lab:'\\(\\theta_{\\vec v}\\) (°)', rep:[-36.86989764584402, 323.13010235415595]}],
+  pieges:[{v:[143.13010235415598], fb:'On ajoute 180° seulement quand la composante en \\(x\\) est <b>négative</b>. Ici, \\(x = 4 > 0\\) : rien à ajouter.'},
+          {v:[36.86989764584402], fb:'Le vecteur descend (\\(y < 0\\)) : son orientation est négative (sens horaire), ou entre 270° et 360°.'},
+          {v:[53.13010235415598], fb:'Tu as inversé le rapport. On calcule \\(\\tan^{-1}\\!\\left(\\frac{y}{x}\\right) = \\tan^{-1}\\!\\left(\\frac{-3}{4}\\right)\\).'},
+          {v:[-53.13010235415598], fb:'Tu as inversé le rapport. On calcule \\(\\tan^{-1}\\!\\left(\\frac{y}{x}\\right) = \\tan^{-1}\\!\\left(\\frac{-3}{4}\\right)\\).'}],
+  demarche:'<p>\\(\\theta_{\\vec v} = \\tan^{-1}\\!\\left(\\frac{-3}{4}\\right) = -36{,}869\\ldots°\\) <em>(\\(x > 0\\) : rien à ajouter)</em></p><p>On peut aussi l\'écrire \\(-36{,}869\\ldots° + 360° = 323{,}130\\ldots°\\).</p>' },
+
+/* ---------- 8. Composantes à partir de la norme et de l'orientation */
+{ theme:'Norme et orientation → composantes', type:'court',
+  enonce:'Un vecteur \\(\\vec w\\) a une norme de 25 et une orientation de 210°. Quelles sont ses composantes?',
+  calc: U => [25*U.cos(210), 25*U.sin(210)],
+  champs:[{lab:'\\(x_{\\vec w}\\)', rep:[-21.650635094610966]}, {lab:'\\(y_{\\vec w}\\)', rep:[-12.5]}],
+  pieges:[{v:[-12.5,-21.650635094610966], fb:'Tu as inversé cosinus et sinus : \\(x = \\|\\vec w\\| \\cos\\theta\\) et \\(y = \\|\\vec w\\| \\sin\\theta\\).'},
+          {v:[-22.096936829559294, 11.692962958568973], fb:'Ta calculatrice est en <b>radians</b>. Mets-la en mode <b>degrés</b>.'},
+          {v:[21.650635094610966, 12.5], fb:'Les signes sont importants : à 210°, le vecteur pointe vers la gauche et vers le bas (3<sup>e</sup> quadrant). Les deux composantes sont négatives.'}],
+  demarche:'<p>\\(x_{\\vec w} = 25 \\cos(210°) = -21{,}650\\ldots\\)</p><p>\\(y_{\\vec w} = 25 \\sin(210°) = -12{,}5\\)</p>' },
+
+/* ---------- 9. Direction géographique */
+{ theme:'Les directions géographiques', type:'qcm',
+  enonce:'Un avion vole en direction <b>N 30° E</b> (30° à l\'est du nord). Quelle est son orientation dans le plan cartésien?',
+  choix:[
+    {t:'60°', ok:true},
+    {t:'30°', fb:'Les 30° sont mesurés à partir du <b>nord</b> (l\'axe des \\(y\\)), pas à partir de l\'est. Dans le plan cartésien, on mesure depuis l\'axe des \\(x\\) positifs : \\(90° - 30°\\).'},
+    {t:'120°', fb:'Vers l\'est, on s\'éloigne du nord en direction de l\'axe des \\(x\\) positifs. On <b>soustrait</b> : \\(90° - 30° = 60°\\).'},
+    {t:'300°', fb:'300° pointe vers le sud-est. N 30° E pointe vers le haut et la droite (1<sup>er</sup> quadrant).'}],
+  demarche:'<p>Le nord correspond à 90°. On tourne de 30° vers l\'est (vers l\'axe des \\(x\\) positifs) : \\(90° - 30° = 60°\\).</p>' },
+
+/* ---------- 10. Direction géographique 2 */
+{ theme:'Les directions géographiques', type:'qcm',
+  enonce:'Un bateau navigue en direction <b>S 40° O</b> (40° à l\'ouest du sud). Quelle est son orientation dans le plan cartésien?',
+  choix:[
+    {t:'230°', ok:true},
+    {t:'310°', fb:'310° pointe vers le sud-est. Vers l\'<b>ouest</b>, on s\'approche de 180°.'},
+    {t:'220°', fb:'Tu as mesuré les 40° à partir de l\'ouest. Ils sont mesurés à partir du <b>sud</b> (270°).'},
+    {t:'130°', fb:'130° pointe vers le nord-ouest. Le bateau va vers le <b>sud</b> : son orientation est entre 180° et 270°.'}],
+  demarche:'<p>Le sud correspond à 270°. On tourne de 40° vers l\'ouest (vers 180°) : \\(270° - 40° = 230°\\).</p>' },
+
+/* ---------- 11. Méthode du triangle */
+{ theme:'Addition : méthode du triangle', type:'qcm',
+  enonce:'Pour additionner \\(\\vec u + \\vec v\\) avec la méthode du triangle, on place…',
+  choix:[
+    {t:'l\'origine de \\(\\vec v\\) à l\'extrémité de \\(\\vec u\\)', ok:true},
+    {t:'l\'origine de \\(\\vec v\\) à l\'origine de \\(\\vec u\\)', fb:'Placer les deux origines au même point, c\'est la méthode du <b>parallélogramme</b>.'},
+    {t:'l\'extrémité de \\(\\vec v\\) à l\'extrémité de \\(\\vec u\\)', fb:'Les vecteurs doivent se suivre « bout à bout » : l\'un commence où l\'autre se termine.'},
+    {t:'les deux vecteurs perpendiculaires', fb:'Les vecteurs gardent leur direction : on ne peut que les déplacer (translation), pas les faire pivoter.'}],
+  demarche:'<p>On met les vecteurs bout à bout : l\'origine de \\(\\vec v\\) à l\'extrémité de \\(\\vec u\\). La somme va de l\'origine de \\(\\vec u\\) à l\'extrémité de \\(\\vec v\\).</p>' },
+
+/* ---------- 12. Parallélogramme */
+{ theme:'Addition : méthode du parallélogramme', type:'qcm',
+  enonce:'Dans ce parallélogramme, quel vecteur représente \\(\\vec u + \\vec v\\)?',
+  fig: () => svg(340,190,
+    `<polygon points="40,150 210,150 300,50 130,50" fill="#ECEFF8" stroke="#B9C3DA" stroke-width="1.5" stroke-dasharray="5 4"/>` +
+    fl(40,150,210,150,BLEU,'b') + lab(125,176,'u',BLEU) + fl(40,150,130,50,BLEU,'b') + lab(70,90,'v',BLEU) +
+    fl(40,150,300,50,ROUGE,'r',2.5) + `<text x="185" y="92" font-size="16" fill="${ROUGE}" font-weight="700">1</text>` +
+    fl(210,150,130,50,FONCE,'f',2.5,true) + `<text x="160" y="122" font-size="16" fill="${FONCE}" font-weight="700">2</text>`),
+  choix:[
+    {t:'La diagonale 1, qui part de l\'origine commune', ok:true},
+    {t:'La diagonale 2', fb:'La diagonale 2 va de l\'extrémité de \\(\\vec u\\) à l\'extrémité de \\(\\vec v\\) : elle représente \\(\\vec v - \\vec u\\), pas la somme.'},
+    {t:'Le côté du haut', fb:'Le côté du haut est une copie de \\(\\vec u\\) (même norme, même direction, même sens).'},
+    {t:'Aucune des diagonales', fb:'Avec la méthode du parallélogramme, la somme est toujours la diagonale issue de l\'origine commune.'}],
+  demarche:'<p>On place \\(\\vec u\\) et \\(\\vec v\\) à la même origine et on complète le parallélogramme. La somme \\(\\vec u + \\vec v\\) est la diagonale qui part de l\'origine commune.</p>' },
+
+/* ---------- 13. Addition algébrique */
+{ theme:'Addition : méthode algébrique', type:'court',
+  enonce:'Soit \\(\\vec u = (3,\\ {-}2)\\) et \\(\\vec v = (-7,\\ 5)\\). Calcule \\(\\vec u + \\vec v\\).',
+  champs:[{lab:'Composante en \\(x\\)', rep:[-4]}, {lab:'Composante en \\(y\\)', rep:[3]}],
+  pieges:[{v:[10,-7], fb:'Tu as soustrait. Pour additionner, on additionne les composantes respectives : \\(3 + (-7)\\) et \\(-2 + 5\\).'},
+          {v:[4,-3], fb:'Attention aux signes : \\(3 + (-7) = -4\\) et \\(-2 + 5 = 3\\).'}],
+  demarche:'<p>\\(\\vec u + \\vec v = (3 + (-7),\\ {-}2 + 5) = (-4,\\ 3)\\)</p>' },
+
+/* ---------- 14. Addition de vecteurs donnés en norme et orientation */
+{ theme:'Addition : méthode algébrique', type:'court',
+  enonce:'\\(\\|\\vec a\\| = 5\\) à 30° et \\(\\|\\vec b\\| = 8\\) à 150°. Trouve la norme et l\'orientation de \\(\\vec r = \\vec a + \\vec b\\).',
+  calc: U => { const x = 5*U.cos(30) + 8*U.cos(150), y = 5*U.sin(30) + 8*U.sin(150); return [Math.hypot(x, y), U.or(x, y)]; },
+  champs:[{lab:'\\(\\|\\vec r\\|\\)', rep:[7]}, {lab:'\\(\\theta_{\\vec r}\\) (°)', rep:[111.78678929826181]}],
+  pieges:[{v:[13], fb:'On n\'additionne pas les normes (sauf si les vecteurs ont le même sens). Il faut passer par les <b>composantes</b>.'},
+          {v:[7,-68.21321070173819], fb:'La norme est bonne, mais \\(x_{\\vec r} < 0\\) : il faut <b>ajouter 180°</b> à la réponse de la calculatrice.'},
+          {v:[13,90], fb:'On n\'additionne ni les normes ni les angles. On calcule les composantes de chaque vecteur, puis on les additionne.'}],
+  demarche:'<p>\\(\\vec a = (5\\cos 30°,\\ 5\\sin 30°) = (4{,}330\\ldots,\\ 2{,}5)\\)</p><p>\\(\\vec b = (8\\cos 150°,\\ 8\\sin 150°) = (-6{,}928\\ldots,\\ 4)\\)</p><p>\\(\\vec r = (-2{,}598\\ldots,\\ 6{,}5)\\)</p><p>\\(\\|\\vec r\\| = \\sqrt{(-2{,}598\\ldots)^2 + 6{,}5^2} = 7\\)</p><p>\\(\\tan^{-1}\\!\\left(\\frac{6{,}5}{-2{,}598\\ldots}\\right) = -68{,}213\\ldots°\\) ; \\(x < 0\\) : \\(\\theta_{\\vec r} = 111{,}786\\ldots°\\)</p>' },
+
+/* ---------- 15. Soustraction */
+{ theme:'La soustraction', type:'court',
+  enonce:'Soit \\(\\vec u = (2,\\ 5)\\) et \\(\\vec v = (-1,\\ 3)\\). Calcule \\(\\vec u - \\vec v\\).',
+  champs:[{lab:'Composante en \\(x\\)', rep:[3]}, {lab:'Composante en \\(y\\)', rep:[2]}],
+  pieges:[{v:[1,8], fb:'Tu as additionné. \\(\\vec u - \\vec v = \\vec u + (-\\vec v)\\) : on soustrait les composantes.'},
+          {v:[-3,-2], fb:'Tu as calculé \\(\\vec v - \\vec u\\). L\'ordre compte : la soustraction n\'est pas commutative.'},
+          {v:[1,2], fb:'Attention au signe : \\(2 - (-1) = 2 + 1 = 3\\).'}],
+  demarche:'<p>\\(\\vec u - \\vec v = (2 - (-1),\\ 5 - 3) = (3,\\ 2)\\)</p>' },
+
+/* ---------- 16. Multiplication par un scalaire */
+{ theme:'La multiplication par un scalaire', type:'court',
+  enonce:'Calcule \\(-3\\vec u\\) si \\(\\vec u = (4,\\ {-}2)\\).',
+  champs:[{lab:'Composante en \\(x\\)', rep:[-12]}, {lab:'Composante en \\(y\\)', rep:[6]}],
+  pieges:[{v:[-12,-6], fb:'Attention : \\(-3 \\times (-2) = +6\\). Un négatif fois un négatif donne un positif.'},
+          {v:[12,-6], fb:'Tu as multiplié par 3 au lieu de \\(-3\\). Le signe du scalaire change le <b>sens</b> du vecteur.'},
+          {v:[1,-5], fb:'On ne soustrait pas 3 : on <b>multiplie</b> chaque composante par \\(-3\\).'}],
+  demarche:'<p>\\(-3\\vec u = (-3 \\times 4,\\ {-}3 \\times (-2)) = (-12,\\ 6)\\)</p>' },
+
+/* ---------- 17. Effet du scalaire */
+{ theme:'La multiplication par un scalaire', type:'qcm',
+  enonce:'Que peut-on dire du vecteur \\(-2\\vec u\\) par rapport à \\(\\vec u\\)?',
+  choix:[
+    {t:'Même direction, sens contraire, norme 2 fois plus grande', ok:true},
+    {t:'Même direction, même sens, norme 2 fois plus grande', fb:'Le scalaire est <b>négatif</b> : le sens est inversé.'},
+    {t:'Même direction, sens contraire, norme 2 fois plus petite', fb:'\\(|-2| = 2 > 1\\) : le vecteur s\'<b>allonge</b>. Il raccourcirait si \\(|k| < 1\\).'},
+    {t:'Direction perpendiculaire à \\(\\vec u\\)', fb:'Multiplier par un scalaire ne change jamais la direction : \\(k\\vec u\\) est toujours colinéaire à \\(\\vec u\\).'}],
+  demarche:'<p>\\(k\\vec u\\) est colinéaire à \\(\\vec u\\). Si \\(k < 0\\), le sens est inversé ; la norme est multipliée par \\(|k|\\). Ici, \\(\\|-2\\vec u\\| = 2\\|\\vec u\\|\\).</p>' },
+
+/* ---------- 18. Colinéarité */
+{ theme:'Les relations entre les vecteurs', type:'qcm',
+  enonce:'Les vecteurs \\(\\vec u = (6,\\ {-}9)\\) et \\(\\vec v = (-4,\\ 6)\\) sont-ils colinéaires?',
+  choix:[
+    {t:'Oui, et ils sont de sens contraires', ok:true},
+    {t:'Oui, et ils sont de même sens', fb:'\\(\\vec v = -\\frac{2}{3}\\vec u\\) : le scalaire est négatif, donc les sens sont contraires.'},
+    {t:'Non, car leurs composantes sont différentes', fb:'Des vecteurs colinéaires n\'ont pas besoin d\'avoir les mêmes composantes : il suffit que l\'un soit un multiple de l\'autre.'},
+    {t:'Non, ils sont perpendiculaires', fb:'Vérifie avec le produit scalaire : \\(6(-4) + (-9)(6) = -78 \\neq 0\\). Ils ne sont pas perpendiculaires.'}],
+  demarche:'<p>\\(\\frac{-4}{6} = -\\frac{2}{3}\\) et \\(\\frac{6}{-9} = -\\frac{2}{3}\\) : même rapport, donc \\(\\vec v = -\\frac{2}{3}\\vec u\\). Ils sont colinéaires, de sens contraires.</p>' },
+
+/* ---------- 19. Chasles 1 */
+{ theme:'La relation de Chasles', type:'qcm',
+  enonce:'Simplifie : \\(\\overrightarrow{AB} + \\overrightarrow{BC} + \\overrightarrow{CD}\\)',
+  choix:[
+    {t:'\\(\\overrightarrow{AD}\\)', ok:true},
+    {t:'\\(\\overrightarrow{DA}\\)', fb:'La somme va de l\'origine du premier vecteur (\\(A\\)) à l\'extrémité du dernier (\\(D\\)) : \\(\\overrightarrow{AD}\\), pas l\'inverse.'},
+    {t:'\\(\\overrightarrow{AC}\\)', fb:'\\(\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}\\), mais il reste \\(\\overrightarrow{CD}\\) à ajouter.'},
+    {t:'\\(\\vec 0\\)', fb:'On obtient \\(\\vec 0\\) seulement si on revient au point de départ. Ici, on termine en \\(D\\).'}],
+  demarche:'<p>\\(\\overrightarrow{AB} + \\overrightarrow{BC} = \\overrightarrow{AC}\\), puis \\(\\overrightarrow{AC} + \\overrightarrow{CD} = \\overrightarrow{AD}\\) <em>(relation de Chasles)</em>.</p>' },
+
+/* ---------- 20. Chasles 2 */
+{ theme:'La relation de Chasles', type:'qcm',
+  enonce:'Simplifie : \\(\\overrightarrow{PQ} - \\overrightarrow{RQ} + \\overrightarrow{RS}\\)',
+  choix:[
+    {t:'\\(\\overrightarrow{PS}\\)', ok:true},
+    {t:'\\(\\overrightarrow{PR}\\)', fb:'\\(\\overrightarrow{PQ} - \\overrightarrow{RQ} = \\overrightarrow{PQ} + \\overrightarrow{QR} = \\overrightarrow{PR}\\), mais il reste \\(\\overrightarrow{RS}\\) à ajouter.'},
+    {t:'\\(\\overrightarrow{SP}\\)', fb:'Le chemin part de \\(P\\) et se termine en \\(S\\) : c\'est \\(\\overrightarrow{PS}\\).'},
+    {t:'On ne peut pas simplifier', fb:'Commence par remplacer \\(-\\overrightarrow{RQ}\\) par son opposé \\(\\overrightarrow{QR}\\) : les vecteurs se suivent alors bout à bout.'}],
+  demarche:'<p>\\(\\overrightarrow{PQ} - \\overrightarrow{RQ} + \\overrightarrow{RS} = \\overrightarrow{PQ} + \\overrightarrow{QR} + \\overrightarrow{RS}\\) <em>(soustraire revient à additionner l\'opposé)</em></p><p>\\(= \\overrightarrow{PS}\\) <em>(relation de Chasles)</em></p>' },
+
+/* ---------- 21. Chasles 3 */
+{ theme:'La relation de Chasles', type:'qcm',
+  enonce:'Simplifie : \\(\\overrightarrow{EF} + \\overrightarrow{GE} + \\overrightarrow{FG}\\)',
+  choix:[
+    {t:'\\(\\vec 0\\)', ok:true},
+    {t:'\\(\\overrightarrow{EG}\\)', fb:'Réordonne d\'abord : \\(\\overrightarrow{EF} + \\overrightarrow{FG} + \\overrightarrow{GE}\\). Le chemin revient à son point de départ.'},
+    {t:'\\(\\overrightarrow{GF}\\)', fb:'Réordonne les vecteurs pour qu\'ils se suivent : \\(\\overrightarrow{EF} + \\overrightarrow{FG} + \\overrightarrow{GE}\\).'},
+    {t:'\\(2\\overrightarrow{EF}\\)', fb:'On ne peut pas regrouper des vecteurs différents de cette façon. Utilise la commutativité, puis la relation de Chasles.'}],
+  demarche:'<p>\\(\\overrightarrow{EF} + \\overrightarrow{FG} + \\overrightarrow{GE}\\) <em>(commutativité)</em> \\(= \\overrightarrow{EG} + \\overrightarrow{GE} = \\overrightarrow{EE} = \\vec 0\\) <em>(on revient au point de départ)</em></p>' },
+
+/* ---------- 22. Produit scalaire composantes */
+{ theme:'Le produit scalaire', type:'court',
+  enonce:'Calcule \\(\\vec u \\cdot \\vec v\\) si \\(\\vec u = (3,\\ {-}4)\\) et \\(\\vec v = (5,\\ 2)\\).',
+  champs:[{lab:'\\(\\vec u \\cdot \\vec v\\)', rep:[7]}],
+  pieges:[{v:[23], fb:'Attention au signe : \\(-4 \\times 2 = -8\\), donc \\(15 + (-8) = 7\\).'},
+          {v:[-14], fb:'Tu as multiplié en croisant les composantes. On multiplie \\(x\\) avec \\(x\\), et \\(y\\) avec \\(y\\).'},
+          {v:[6], fb:'Tu as additionné les composantes. Le produit scalaire est la somme des <b>produits</b> : \\(x_{\\vec u}x_{\\vec v} + y_{\\vec u}y_{\\vec v}\\).'}],
+  demarche:'<p>\\(\\vec u \\cdot \\vec v = 3 \\times 5 + (-4) \\times 2 = 15 - 8 = 7\\)</p><p><em>Le résultat est un nombre (un scalaire), pas un vecteur.</em></p>' },
+
+/* ---------- 23. Produit scalaire normes et angle */
+{ theme:'Le produit scalaire', type:'court',
+  enonce:'\\(\\|\\vec u\\| = 6\\), \\(\\|\\vec v\\| = 9\\) et l\'angle entre les deux vecteurs mesure 120°. Calcule \\(\\vec u \\cdot \\vec v\\).',
+  calc: U => [54*U.cos(120)],
+  champs:[{lab:'\\(\\vec u \\cdot \\vec v\\)', rep:[-27]}],
+  pieges:[{v:[27], fb:'\\(\\cos(120°) = -0{,}5\\) : le produit scalaire est <b>négatif</b> (angle obtus).'},
+          {v:[54], fb:'Tu as oublié le cosinus : \\(\\vec u \\cdot \\vec v = \\|\\vec u\\| \\|\\vec v\\| \\cos\\phi\\).'},
+          {v:[54*Math.sin(Math.PI*2/3)], fb:'On utilise le <b>cosinus</b> de l\'angle, pas le sinus.'},
+          {v:[54*Math.cos(120)], fb:'Ta calculatrice est en <b>radians</b>. Mets-la en mode <b>degrés</b>.'}],
+  demarche:'<p>\\(\\vec u \\cdot \\vec v = 6 \\times 9 \\times \\cos(120°) = 54 \\times (-0{,}5) = -27\\)</p>' },
+
+/* ---------- 24. Perpendicularité */
+{ theme:'Le produit scalaire', type:'court',
+  enonce:'Pour quelle valeur de \\(k\\) les vecteurs \\(\\vec u = (4,\\ k)\\) et \\(\\vec v = (3,\\ {-}6)\\) sont-ils perpendiculaires?',
+  champs:[{lab:'\\(k\\)', rep:[2]}],
+  pieges:[{v:[-2], fb:'Attention au signe : \\(12 - 6k = 0\\) donne \\(6k = 12\\), donc \\(k = 2\\).'},
+          {v:[-8], fb:'Des vecteurs perpendiculaires ne sont pas des multiples l\'un de l\'autre. La condition est \\(\\vec u \\cdot \\vec v = 0\\).'}],
+  demarche:'<p>Perpendiculaires \\(\\Leftrightarrow \\vec u \\cdot \\vec v = 0\\)</p><p>\\(4 \\times 3 + k \\times (-6) = 0 \\ \\Rightarrow\\ 12 - 6k = 0 \\ \\Rightarrow\\ k = 2\\)</p>' },
+
+/* ---------- 25. Angle entre deux vecteurs */
+{ theme:'Le produit scalaire', type:'court',
+  enonce:'Trouve l\'angle entre \\(\\vec u = (1,\\ 2)\\) et \\(\\vec v = (3,\\ 1)\\), en degrés.',
+  calc: U => [U.acos(5/Math.sqrt(50))],
+  champs:[{lab:'\\(\\phi\\) (°)', rep:[45]}],
+  pieges:[{v:[Math.acos(5/Math.sqrt(50))], fb:'Ta calculatrice est en <b>radians</b>. Mets-la en mode <b>degrés</b>.'},
+          {v:[Math.acos(5/15)*180/Math.PI], fb:'Il faut multiplier les <b>normes</b>, \\(\\sqrt 5 \\times \\sqrt{10}\\), et non les sommes des composantes.'}],
+  demarche:'<p>\\(\\vec u \\cdot \\vec v = 1 \\times 3 + 2 \\times 1 = 5\\) ; \\(\\|\\vec u\\| = \\sqrt 5\\) ; \\(\\|\\vec v\\| = \\sqrt{10}\\)</p><p>\\(\\cos\\phi = \\frac{5}{\\sqrt 5 \\times \\sqrt{10}} = \\frac{5}{\\sqrt{50}} = 0{,}707\\ldots\\ \\Rightarrow\\ \\phi = 45°\\)</p>' },
+
+/* ---------- 26. Signe du produit scalaire */
+{ theme:'Le produit scalaire', type:'qcm',
+  enonce:'Si \\(\\vec u \\cdot \\vec v < 0\\), que peut-on dire de l\'angle entre \\(\\vec u\\) et \\(\\vec v\\)?',
+  choix:[
+    {t:'Il est obtus (entre 90° et 180°)', ok:true},
+    {t:'Il est aigu (entre 0° et 90°)', fb:'Si l\'angle est aigu, \\(\\cos\\phi > 0\\), donc le produit scalaire est <b>positif</b>.'},
+    {t:'Il est droit (90°)', fb:'À 90°, \\(\\cos(90°) = 0\\) : le produit scalaire est <b>nul</b>, pas négatif.'},
+    {t:'On ne peut rien conclure', fb:'Les normes sont toujours positives : le signe de \\(\\vec u \\cdot \\vec v\\) est celui de \\(\\cos\\phi\\).'}],
+  demarche:'<p>\\(\\vec u \\cdot \\vec v = \\|\\vec u\\| \\|\\vec v\\| \\cos\\phi\\). Les normes sont positives, donc le signe vient de \\(\\cos\\phi\\) : négatif \\(\\Rightarrow\\) angle obtus.</p>' },
+
+/* ---------- 27. Combinaison linéaire : calculer */
+{ theme:'La combinaison linéaire', type:'court',
+  enonce:'Soit \\(\\vec u = (1,\\ 4)\\) et \\(\\vec v = (-2,\\ 1)\\). Calcule \\(\\vec w = 2\\vec u - 3\\vec v\\).',
+  champs:[{lab:'Composante en \\(x\\)', rep:[8]}, {lab:'Composante en \\(y\\)', rep:[5]}],
+  pieges:[{v:[-4,5], fb:'Attention : \\(-3 \\times (-2) = +6\\), donc \\(2 + 6 = 8\\).'},
+          {v:[-4,11], fb:'Tu as additionné \\(3\\vec v\\) au lieu de le soustraire : \\(2\\vec u - 3\\vec v\\).'}],
+  demarche:'<p>\\(2\\vec u = (2,\\ 8)\\) et \\(3\\vec v = (-6,\\ 3)\\)</p><p>\\(\\vec w = (2 - (-6),\\ 8 - 3) = (8,\\ 5)\\)</p>' },
+
+/* ---------- 28. Combinaison linéaire : trouver m et n */
+{ theme:'La combinaison linéaire', type:'court',
+  enonce:'Il existe deux scalaires \\(m\\) et \\(n\\) tels que \\((7,\\ 1) = m(1,\\ 1) + n(2,\\ {-}1)\\). Trouve \\(m\\) et \\(n\\).',
+  champs:[{lab:'\\(m\\)', rep:[3]}, {lab:'\\(n\\)', rep:[2]}],
+  pieges:[{v:[2,3], fb:'Tu as inversé \\(m\\) et \\(n\\). \\(m\\) multiplie \\((1,\\ 1)\\) et \\(n\\) multiplie \\((2,\\ {-}1)\\).'},
+          {v:[5,1], fb:'Vérifie avec la 2<sup>e</sup> équation : \\(5 - 1 = 4 \\neq 1\\). Une équation pour les \\(x\\), une pour les \\(y\\).'}],
+  demarche:'<p>\\(\\begin{cases} 7 = m + 2n \\\\ 1 = m - n \\end{cases}\\) ; en soustrayant : \\(6 = 3n \\Rightarrow n = 2\\), puis \\(m = 1 + 2 = 3\\).</p><p>Vérification : \\(3(1,\\ 1) + 2(2,\\ {-}1) = (7,\\ 1)\\) ✓</p>' },
+
+/* ---------- 29. Problème de déplacement */
+{ theme:'Résoudre un problème', type:'court',
+  enonce:'Une randonneuse marche 6 km vers l\'est, puis 4 km en direction N 30° O. Trouve la norme et l\'orientation de son déplacement total.',
+  calc: U => { const x = 6 + 4*U.cos(120), y = 4*U.sin(120); return [Math.hypot(x, y), U.or(x, y)]; },
+  champs:[{lab:'Norme (km)', rep:[5.291502622129182]}, {lab:'Orientation (°)', rep:[40.893394649130904]}],
+  pieges:[{v:[10], fb:'On n\'additionne pas les distances : les deux déplacements n\'ont pas la même direction. Passe par les composantes.'},
+          {v:[Math.hypot(6+4*Math.cos(Math.PI/3), 4*Math.sin(Math.PI/3))], fb:'N 30° O correspond à \\(90° + 30° = 120°\\) dans le plan cartésien (on tourne du nord vers l\'ouest), pas à 60°.'}],
+  demarche:'<p>N 30° O \\(\\rightarrow\\) \\(90° + 30° = 120°\\)</p><p>\\(\\vec a = (6,\\ 0)\\) ; \\(\\vec b = (4\\cos 120°,\\ 4\\sin 120°) = (-2,\\ 3{,}464\\ldots)\\)</p><p>\\(\\vec r = (4,\\ 3{,}464\\ldots)\\) ; \\(\\|\\vec r\\| = 5{,}291\\ldots\\) km</p><p>\\(\\theta = \\tan^{-1}\\!\\left(\\frac{3{,}464\\ldots}{4}\\right) = 40{,}893\\ldots°\\) <em>(\\(x > 0\\) : rien à ajouter)</em></p>' },
+
+/* ---------- 30. Travail d'une force */
+{ theme:'Le produit scalaire', type:'court',
+  enonce:'On tire une caisse sur 12 m avec une force de 80 N qui fait un angle de 25° avec le déplacement. Calcule le travail \\(W = \\vec F \\cdot \\vec d\\), en joules.',
+  calc: U => [960*U.cos(25)],
+  champs:[{lab:'\\(W\\) (J)', rep:[870.055475555184]}],
+  pieges:[{v:[960], fb:'Tu as oublié le cosinus. Seule la partie de la force parallèle au déplacement compte : \\(W = \\|\\vec F\\| \\|\\vec d\\| \\cos\\phi\\).'},
+          {v:[405.7135312710715], fb:'On utilise le <b>cosinus</b> de l\'angle, pas le sinus.'},
+          {v:[960*Math.cos(25)], fb:'Ta calculatrice est en <b>radians</b>. Mets-la en mode <b>degrés</b>.'}],
+  demarche:'<p>\\(W = 80 \\times 12 \\times \\cos(25°) = 870{,}055\\ldots\\) J</p><p><em>N · m = J (joule)</em></p>' }
+];
+
+/* ============================================================ MOTEUR */
+/* Calculatrice dans un mode donné (f = valeur d'une unité d'angle en radians) */
+function mode(f){ return { cos: a => Math.cos(a*f), sin: a => Math.sin(a*f), atan: r => Math.atan(r)/f, acos: r => Math.acos(r)/f,
+  or: (x, y) => Math.atan(y/x)/f + (x < 0 ? 180 : 0) }; }
+const MODES = [['radians (RAD)', 1], ['grades (GRAD)', Math.PI/200]];
+function modeCalc(q, vals){
+  if (!q.calc) return null;
+  const bon = q.calc(mode(Math.PI/180));
+  for (const [nom, f] of MODES) {
+    const v = q.calc(mode(f));
+    if (v.some((x, k) => !isNaN(vals[k]) && proche(vals[k], x) && !proche(x, bon[k]))) return nom;
+  }
+  return null;
+}
+let ordre = [], i = 0, points = 0, journal = [], choixSel = null;
+const $ = id => document.getElementById(id);
+const typeset = el => (window.MathJax && MathJax.typesetPromise) ? MathJax.typesetPromise([el]) : Promise.resolve();
+
+$('btnDebut').onclick = () => {
+  ordre = melange(Q.map((_, k) => k));
+  $('accueil').classList.add('cache'); $('quiz').classList.remove('cache');
+  afficher();
+};
+
+function afficher(){
+  const q = Q[ordre[i]]; choixSel = null;
+  $('progres').style.width = (i / Q.length * 100) + '%';
+  $('compteur').textContent = `Question ${i + 1} sur ${Q.length}`;
+  $('pointage').textContent = `Pointage : ${points} / ${i}`;
+  $('theme').textContent = q.theme;
+  $('enonce').innerHTML = q.enonce;
+  $('fig').innerHTML = q.fig ? q.fig() : '';
+  $('fb').className = 'fb'; $('fb').innerHTML = '';
+  $('btnValider').classList.remove('cache'); $('btnValider').disabled = true;
+  $('btnSuivante').classList.add('cache');
+  const z = $('zone');
+  if (q.type === 'qcm') {
+    q._choix = melange(q.choix);
+    z.innerHTML = '<div class="choix">' + q._choix.map((c, k) => `<button data-k="${k}"><span class="lettre">${'ABCD'[k]}</span><span>${c.t}</span></button>`).join('') + '</div>';
+    z.querySelectorAll('button').forEach(b => b.onclick = () => {
+      z.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+      b.classList.add('sel'); choixSel = +b.dataset.k; $('btnValider').disabled = false;
+    });
+  } else {
+    z.innerHTML = '<div class="courte">' + q.champs.map((c, k) => `<div class="f"><label class="champ" for="c${k}">${c.lab}</label><input type="text" id="c${k}" inputmode="decimal" autocomplete="off"></div>`).join('') + '</div><p class="aide">Virgule ou point. Au moins trois décimales si la réponse n\'est pas entière.</p>';
+    const ins = z.querySelectorAll('input');
+    ins.forEach(inp => {
+      inp.addEventListener('input', () => { $('btnValider').disabled = [...ins].some(x => x.value.trim() === ''); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('btnValider').disabled && !$('btnValider').classList.contains('cache')) valider(); });
+    });
+  }
+  typeset($('quiz')).then(() => { const f = z.querySelector('input'); if (f) f.focus(); });
+}
+
+$('btnValider').onclick = valider;
+function valider(){
+  const q = Q[ordre[i]]; let ok, message = '', repEleve, bonneRep;
+  if (q.type === 'qcm') {
+    const c = q._choix[choixSel]; ok = !!c.ok;
+    const bons = q._choix.findIndex(x => x.ok);
+    $('zone').querySelectorAll('button').forEach((b, k) => { b.disabled = true; if (k === bons) b.classList.add('bon'); else if (k === choixSel) b.classList.add('mauvais'); });
+    if (!ok) message = c.fb || '';
+    repEleve = c.t; bonneRep = q._choix[bons].t;
+  } else {
+    const ins = [...$('zone').querySelectorAll('input')];
+    const vals = ins.map(x => lire(x.value));
+    const parChamp = q.champs.map((c, k) => c.rep.some(r => proche(vals[k], r)));
+    ok = parChamp.every(Boolean);
+    ins.forEach((x, k) => { x.disabled = true; x.classList.add(parChamp[k] ? 'bon' : 'mauvais'); });
+    if (!ok) {
+      if (vals.some(isNaN)) message = 'Une de tes réponses n\'est pas un nombre valide. Écris seulement le nombre (ex. −12,5 ou 7,211).';
+      else {
+        const m = modeCalc(q, vals);
+        const p = (q.pieges || []).find(p => p.v.every((pv, k) => proche(vals[k], pv)));
+        message = m ? `<i class="fa-solid fa-calculator"></i> Ta calculatrice semble être en mode <b>${m}</b>. Mets-la en mode <b>degrés (DEG)</b>, puis refais le calcul.`
+                : p ? p.fb : 'Ce n\'est pas la bonne réponse. Compare ta démarche avec celle-ci.';
+      }
+    }
+    repEleve = ins.map((x, k) => (q.champs.length > 1 ? q.champs[k].lab + ' = ' : '') + esc(x.value.trim())).join(' ; ');
+    bonneRep = q.champs.map(c => (q.champs.length > 1 ? c.lab + ' = ' : '') + c.rep.map(fmt).join(' ou ')).join(' ; ');
+  }
+  if (ok) points++;
+  journal.push({ n: i + 1, theme: q.theme, eleve: repEleve, bonne: bonneRep, ok });
+  const fb = $('fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'ko');
+  fb.innerHTML = (ok ? '<div class="titre"><i class="fa-solid fa-circle-check" style="color:var(--vert)"></i> Bonne réponse!</div>'
+                     : `<div class="titre"><i class="fa-solid fa-circle-xmark" style="color:var(--rouge)"></i> Ce n'est pas tout à fait ça.</div><div>${message}</div>` +
+                       (q.type === 'court' ? `<p style="margin:8px 0 0"><b>Bonne réponse :</b> ${q.champs.map(c => (q.champs.length > 1 ? c.lab + ' = ' : '') + c.rep.map(fmt).join(' ou ')).join(' ; ')}</p>` : ''))
+              + `<div class="demarche">${q.demarche}</div>`;
+  $('pointage').textContent = `Pointage : ${points} / ${i + 1}`;
+  $('btnValider').classList.add('cache');
+  $('btnSuivante').classList.remove('cache');
+  $('btnSuivante').innerHTML = i + 1 < Q.length ? 'Question suivante <i class="fa-solid fa-arrow-right"></i>' : 'Voir mon bilan <i class="fa-solid fa-flag-checkered"></i>';
+  typeset(fb).then(() => $('btnSuivante').focus());
+}
+
+$('btnSuivante').onclick = () => { i++; if (i < Q.length) afficher(); else bilan(); };
+
+function bilan(){
+  $('quiz').classList.add('cache'); $('fin').classList.remove('cache');
+  const pct = Math.round(points / Q.length * 100);
+  const d = new Date().toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+  $('identite').textContent = 'Quiz terminé le ' + d;
+  $('score').textContent = `${points} / ${Q.length}  (${pct} %)`;
+  $('message').textContent = pct >= 85 ? 'Excellent! Tu maîtrises bien le chapitre.' : pct >= 70 ? 'Bon travail! Revois les questions manquées avant l\'examen.' : pct >= 50 ? 'Tu es sur la bonne voie. Reprends les thèmes où tu as eu des erreurs.' : 'Revois tes notes de cours, puis refais le quiz.';
+  $('bilanCorps').innerHTML = journal.map(j => `<tr><td>${j.n}</td><td>${j.theme}</td><td>${j.eleve}</td><td>${j.bonne}</td><td class="${j.ok ? 'ok' : 'ko'}">${j.ok ? '✓' : '✗'}</td></tr>`).join('');
+  typeset($('fin'));
+  window.scrollTo(0, 0);
+}
+function esc(s){ return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+</script>
+</body>
+</html>
