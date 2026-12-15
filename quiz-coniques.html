@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Chapitre 5 : Les coniques</title>
+<style>
+  :root{
+    --bleu:#1e4fa3; --bleu-pale:#e8eff9; --gris:#5b6472; --gris-pale:#f3f4f6;
+    --vert:#1f8a4c; --vert-pale:#e5f5ec; --rouge:#c0392b; --rouge-pale:#fbe9e7; --jaune:#fff3b0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--gris-pale);color:#222;line-height:1.5}
+  .wrap{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+  header h1{margin:0;color:var(--bleu);font-size:1.6rem}
+  header p{margin:4px 0 0;color:var(--gris)}
+  .carte{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:24px;margin-top:18px}
+  .barre{height:8px;background:#dde3ec;border-radius:4px;overflow:hidden;margin-top:14px}
+  .barre div{height:100%;background:var(--bleu);width:0;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;color:var(--gris);font-size:.9rem;margin-top:6px}
+  .type{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+        color:var(--bleu);background:var(--bleu-pale);padding:3px 10px;border-radius:20px}
+  .enonce{font-size:1.12rem;margin:14px 0 18px}
+  .choix{display:flex;flex-direction:column;gap:10px}
+  .choix button,.assoc button{font:inherit;text-align:left;background:#fff;border:2px solid #d5dbe5;border-radius:10px;
+        padding:10px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+  .choix button:hover:not(:disabled),.assoc button:hover:not(:disabled){border-color:var(--bleu)}
+  button:disabled{cursor:default;color:#222;opacity:1}
+  .courte input:disabled{color:#222;background:#fff}
+  .bon{border-color:var(--vert)!important;background:var(--vert-pale)!important}
+  .mauvais{border-color:var(--rouge)!important;background:var(--rouge-pale)!important}
+  .courte{display:flex;gap:10px;flex-wrap:wrap}
+  .courte input{font:inherit;font-size:1.05rem;padding:10px 12px;border:2px solid #d5dbe5;border-radius:10px;width:220px}
+  .courte input:focus{outline:none;border-color:var(--bleu)}
+  .btn{font:inherit;font-weight:600;border:none;border-radius:10px;padding:10px 20px;cursor:pointer;background:var(--bleu);color:#fff}
+  .btn:disabled{background:#9fb1d4}
+  .btn.second{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+  .actions{margin-top:18px;display:flex;gap:10px;justify-content:flex-end}
+  .retro{margin-top:18px;padding:12px 16px;border-radius:10px;display:none}
+  .retro.ok{display:block;background:var(--vert-pale);border-left:5px solid var(--vert)}
+  .retro.non{display:block;background:var(--rouge-pale);border-left:5px solid var(--rouge)}
+  .retro.partiel{display:block;background:#fff8e1;border-left:5px solid #e0a100}
+  .retro .titre{display:block;margin-bottom:4px;font-weight:700}
+  .retro em{color:#333}
+  .assoc{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+  .assoc .col{display:flex;flex-direction:column;gap:10px}
+  .assoc .sel{border-color:var(--bleu);background:var(--bleu-pale)}
+  .assoc .tag{display:inline-block;min-width:22px;height:22px;border-radius:50%;color:#fff;font-size:.78rem;
+        text-align:center;line-height:22px;margin-right:8px;font-weight:700;vertical-align:middle}
+  .aide{color:var(--gris);font-size:.9rem;margin:-6px 0 14px}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em}
+  .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+  .fr>span{padding:0 3px;line-height:1.15}
+  .score{font-size:2.6rem;font-weight:700;color:var(--bleu);margin:6px 0}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.92rem}
+  td,th{border-bottom:1px solid #e3e6eb;padding:7px 6px;text-align:left;vertical-align:top}
+  th{color:var(--gris);font-weight:600}
+  .pt-ok{color:var(--vert);font-weight:700}.pt-non{color:var(--rouge);font-weight:700}.pt-part{color:#b07d00;font-weight:700}
+  .intro li{margin:4px 0}
+  @media (max-width:560px){.assoc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quiz — Les coniques</h1>
+    <p>SN5 · Chapitre 5 · Cercle, ellipse, hyperbole et parabole</p>
+  </header>
+
+  <div class="carte intro" id="accueil">
+    <h2 style="margin-top:0;color:var(--bleu)">Avant de commencer</h2>
+    <ul>
+      <li><strong>30 questions</strong> : 15 à choix de réponses, 10 à réponse courte et 5 jeux d'association.</li>
+      <li>Le cercle, l'ellipse et l'hyperbole sont <strong>centrés à l'origine</strong>. La parabole peut être translatée.</li>
+      <li>Chaque question vaut 1 point. Un jeu d'association donne une partie du point selon les paires réussies.</li>
+      <li>Réponses courtes : écris seulement un nombre (ex. <code>12</code> ou <code>-3</code> ou <code>2,5</code>).</li>
+      <li>Les questions sont présentées dans un ordre aléatoire.</li>
+    </ul>
+    <div class="actions"><button class="btn" id="btnDebut">Commencer le quiz</button></div>
+  </div>
+
+  <div id="zoneQuiz" style="display:none">
+    <div class="barre"><div id="progres"></div></div>
+    <div class="meta"><span id="numQ"></span><span id="pointsQ"></span></div>
+    <div class="carte">
+      <span class="type" id="typeQ"></span>
+      <div class="enonce" id="enonce"></div>
+      <div id="corpsQ"></div>
+      <div class="retro" id="retro"></div>
+      <div class="actions">
+        <button class="btn" id="btnValider">Valider</button>
+        <button class="btn" id="btnSuivant" style="display:none">Question suivante →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="carte" id="zoneFin" style="display:none">
+    <h2 style="margin-top:0;color:var(--bleu)">Résultat</h2>
+    <div class="score" id="scoreFinal"></div>
+    <div id="msgFinal" style="color:var(--gris)"></div>
+    <div id="detailTypes" style="margin-top:10px"></div>
+    <table id="tableau"><thead><tr><th>#</th><th>Question</th><th>Points</th></tr></thead><tbody></tbody></table>
+    <div class="actions"><button class="btn" id="btnRecommencer">Recommencer</button></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   BANQUE DE QUESTIONS
+   Notation : [[n|d]] = fraction n/d   ·   le 1er choix d'une QCM est la bonne réponse
+   ============================================================ */
+const QCM = [
+  { q:"Quel est le rayon du cercle d'équation x² + y² = 49 ?",
+    c:["7","49","14","24,5"],
+    e:"r² = 49, donc r = 7." },
+  { q:"Quelle est l'équation du cercle centré à l'origine qui passe par le point (6, −8) ?",
+    c:["x² + y² = 100","x² + y² = 10","x² + y² = 14","x² + y² = 28"],
+    e:"r² = 6² + (−8)² = 36 + 64 = 100." },
+  { q:"Où est situé le point (3, 4) par rapport au cercle x² + y² = 36 ?",
+    c:["À l'intérieur du cercle","Sur le cercle","À l'extérieur du cercle","On ne peut pas le savoir"],
+    e:"3² + 4² = 25 et 25 < 36, donc le point est à l'intérieur." },
+  { q:"Quelle est l'équation de la tangente au cercle x² + y² = 25 au point (3, 4) ?",
+    c:["y = −[[3|4]]x + [[25|4]]","y = [[4|3]]x","y = −[[4|3]]x + 8","y = [[3|4]]x + [[7|4]]"],
+    e:"Pente du rayon : [[4|3]]. <em>La tangente est perpendiculaire au rayon</em>, donc sa pente est −[[3|4]]. Avec (3, 4) : 4 = −[[9|4]] + b, donc b = [[25|4]]." },
+  { q:"Pour l'ellipse [[x²|25]] + [[y²|9]] = 1, quelle est la valeur de f ?",
+    c:["4","√34","16","5"],
+    e:"<em>Ellipse horizontale : f² + b² = a².</em> f² = 25 − 9 = 16, donc f = 4." },
+  { q:"Pour l'ellipse [[x²|16]] + [[y²|36]] = 1, quels sont les sommets situés sur le grand axe ?",
+    c:["(0, ±6)","(±6, 0)","(±4, 0)","(0, ±36)"],
+    e:"b = 6 > a = 4 : l'ellipse est verticale. Le grand axe est sur l'axe des y." },
+  { q:"Pour une ellipse horizontale et un point P de l'ellipse, m<span style='text-decoration:overline'>PF₁</span> + m<span style='text-decoration:overline'>PF₂</span> est égale à :",
+    c:["2a","2b","2f","a + b"],
+    e:"<em>La somme des distances aux foyers est constante</em> et égale à la longueur du grand axe, 2a." },
+  { q:"Quelles sont les équations des asymptotes de l'hyperbole [[x²|9]] − [[y²|16]] = 1 ?",
+    c:["y = ±[[4|3]]x","y = ±[[3|4]]x","y = ±[[16|9]]x","y = ±[[9|16]]x"],
+    e:"a = 3 et b = 4. Les asymptotes sont y = ±[[b|a]]x = ±[[4|3]]x." },
+  { q:"Quels sont les sommets de l'hyperbole [[x²|16]] − [[y²|9]] = −1 ?",
+    c:["(0, ±3)","(±4, 0)","(0, ±4)","(±3, 0)"],
+    e:"Le « = −1 » indique une hyperbole verticale. Les sommets sont (0, ±b), avec b = 3." },
+  { q:"Quels sont les foyers de l'hyperbole [[x²|64]] − [[y²|36]] = 1 ?",
+    c:["(±10, 0)","(0, ±10)","(±√28, 0)","(±8, 0)"],
+    e:"<em>Hyperbole : f² = a² + b².</em> f² = 64 + 36 = 100, donc f = 10. L'hyperbole est horizontale." },
+  { q:"L'inéquation [[x²|25]] − [[y²|16]] &gt; 1 se représente avec :",
+    c:["un trait pointillé et la région qui contient les foyers","un trait continu et la région qui contient les foyers","un trait pointillé et la région qui contient l'origine","un trait continu et la région qui contient l'origine"],
+    e:"Symbole &gt; : trait pointillé. Point test (0, 0) : 0 &gt; 1 est faux, donc on colore la région qui ne contient pas l'origine (celle des foyers)." },
+  { q:"Quelles sont les coordonnées du foyer de la parabole (x − 2)² = 12(y + 1) ?",
+    c:["(2, 2)","(2, −4)","(5, −1)","(2, 11)"],
+    e:"S(2, −1) et 4c = 12, donc c = 3. F(h, k + c) = (2, −1 + 3) = (2, 2)." },
+  { q:"Vers où est ouverte la parabole (y + 3)² = −8(x − 1) ?",
+    c:["Vers la gauche","Vers la droite","Vers le haut","Vers le bas"],
+    e:"La forme (y − k)² = 4c(x − h) donne une parabole horizontale. 4c = −8, donc c = −2 &lt; 0 : elle est ouverte vers la gauche." },
+  { q:"Quelle est l'équation de la directrice de la parabole (x + 4)² = −16(y − 2) ?",
+    c:["y = 6","y = −2","x = 6","y = −6"],
+    e:"S(−4, 2) et 4c = −16, donc c = −4. Directrice : y = k − c = 2 − (−4) = 6." },
+  { q:"Combien de points d'intersection la droite y = x + 10 a-t-elle avec le cercle x² + y² = 25 ?",
+    c:["0","1","2","3"],
+    e:"Par substitution : x² + (x + 10)² = 25, donc 2x² + 20x + 75 = 0. Le discriminant vaut 400 − 600 = −200 &lt; 0 : il n'y a aucune solution." }
+];
+
+const COURTES = [
+  { q:"Un cercle centré à l'origine passe par le point (5, −12). Quel est son rayon ?",
+    r:13, e:"r² = 5² + (−12)² = 25 + 144 = 169, donc r = 13." },
+  { q:"Une ellipse horizontale centrée à l'origine a a = 13 et f = 5. Quelle est la valeur de b ?",
+    r:12, e:"<em>f² + b² = a²</em> : 25 + b² = 169, donc b² = 144 et b = 12." },
+  { q:"On trace une ellipse avec une corde de 20 cm attachée à deux épingles espacées de 12 cm. Quelle est la longueur du petit axe (en cm) ?",
+    r:16, e:"Corde : 2a = 20, donc a = 10. Épingles : 2f = 12, donc f = 6. b² = 100 − 36 = 64, donc b = 8. Petit axe : 2b = 16 cm." },
+  { q:"Une hyperbole horizontale centrée à l'origine a a = 8 et f = 10. Quelle est la valeur de b ?",
+    r:6, e:"<em>Hyperbole : f² = a² + b².</em> 100 = 64 + b², donc b² = 36 et b = 6." },
+  { q:"L'hyperbole [[x²|36]] − [[y²|b²]] = 1 a une asymptote d'équation y = [[2|3]]x. Quelle est la valeur de b ?",
+    r:4, e:"Pente de l'asymptote : [[b|a]] = [[2|3]]. Avec a = 6 : [[b|6]] = [[2|3]], donc b = 4." },
+  { q:"Quelle est l'ordonnée du foyer de la parabole (x − 1)² = 20(y − 3) ?",
+    r:8, e:"S(1, 3) et 4c = 20, donc c = 5. F(h, k + c) = (1, 8)." },
+  { q:"Une parabole ouverte vers le haut a pour sommet S(3, −2) et passe par le point P(7, 0). Son équation est de la forme (x − 3)² = 4c(y + 2). Quelle est la valeur de c ?",
+    r:2, e:"(7 − 3)² = 4c(0 + 2), donc 16 = 8c et c = 2." },
+  { q:"Le point P de la parabole (x − 2)² = 12(y − 1) a une ordonnée de 4 et est situé à droite de l'axe de symétrie. Quelle est l'abscisse de P ?",
+    r:8, e:"(x − 2)² = 12(4 − 1) = 36, donc x − 2 = <strong>±</strong>6 et x = 8 ou x = −4. P est à droite de l'axe x = 2, donc x = 8." },
+  { q:"Le cercle x² + y² = r² est tangent à la droite 3x + 4y − 50 = 0. Quelle est la valeur de r ?",
+    r:10, e:"<em>Le rayon est perpendiculaire à la tangente</em> : y = [[4|3]]x. Intersection : 3x + [[16|3]]x = 50, donc x = 6 et y = 8. r = √(6² + 8²) = 10." },
+  { q:"La droite y = x + 1 coupe le cercle x² + y² = 25 en deux points. Quelle est l'abscisse positive de l'un de ces points ?",
+    r:3, e:"x² + (x + 1)² = 25, donc 2x² + 2x − 24 = 0 et x² + x − 12 = 0. (x + 4)(x − 3) = 0, donc x = −4 ou x = 3." }
+];
+
+const ASSOC = [
+  { q:"Associe chaque équation à la conique qu'elle représente.",
+    p:[["x² + y² = 16","Cercle"],["[[x²|16]] + [[y²|9]] = 1","Ellipse"],["[[x²|16]] − [[y²|9]] = 1","Hyperbole"],["(x − 1)² = 4(y + 2)","Parabole"]],
+    e:"Cercle : x² + y² = r². Ellipse : un « + » entre les fractions. Hyperbole : un « − ». Parabole : une seule variable est au carré." },
+  { q:"Pour l'ellipse [[x²|25]] + [[y²|9]] = 1, associe chaque élément à sa valeur.",
+    p:[["a","5"],["b","3"],["f","4"],["Longueur du grand axe","10"]],
+    e:"a² = 25 et b² = 9. f² = a² − b² = 16. Grand axe : 2a = 10." },
+  { q:"Pour l'hyperbole [[x²|9]] − [[y²|16]] = 1, associe chaque élément à sa réponse.",
+    p:[["Sommets","(±3, 0)"],["Foyers","(±5, 0)"],["Asymptotes","y = ±[[4|3]]x"],["Orientation","Horizontale"]],
+    e:"a = 3, b = 4 et f² = 9 + 16 = 25, donc f = 5. Le « = 1 » indique une hyperbole horizontale." },
+  { q:"Pour la parabole (y − 2)² = −12(x + 1), associe chaque élément à sa réponse.",
+    p:[["Sommet","(−1, 2)"],["Foyer","(−4, 2)"],["Directrice","x = 2"],["Axe de symétrie","y = 2"]],
+    e:"S(−1, 2) et 4c = −12, donc c = −3. F(h + c, k) = (−4, 2). Directrice : x = h − c = 2. Axe : y = k = 2." },
+  { q:"Associe chaque inéquation à sa représentation graphique.",
+    p:[["x² + y² &lt; 9","Région intérieure, trait pointillé"],["x² + y² ≥ 9","Région extérieure, trait continu"],["x² + y² ≤ 9","Région intérieure, trait continu"],["x² + y² &gt; 9","Région extérieure, trait pointillé"]],
+    e:"&lt; ou &gt; : trait pointillé. ≤ ou ≥ : trait continu. Pour un cercle centré à l'origine, &lt; et ≤ donnent la région intérieure." }
+];
+
+/* ============================================================
+   OUTILS
+   ============================================================ */
+const fr = s => s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+const melanger = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const $ = id => document.getElementById(id);
+const COULEURS = ["#1e4fa3","#e07b00","#7b3fa0","#1f8a4c","#c0392b"];
+const NOMS = {qcm:"Choix de réponses", courte:"Réponse courte", assoc:"Association"};
+
+function lireNombre(txt){
+  txt = txt.trim().replace(/\s/g,'').replace(/cm$/i,'').replace('−','-').replace(',', '.');
+  if(/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(txt)){ const [n,d]=txt.split('/').map(Number); return d ? n/d : NaN; }
+  return txt === '' ? NaN : Number(txt);
+}
+
+/* ============================================================
+   DÉROULEMENT
+   ============================================================ */
+let liste = [], idx = 0, resultats = [], etat = {};
+
+function demarrer(){
+  liste = melanger([
+    ...QCM.map(o => ({type:'qcm', ...o})),
+    ...COURTES.map(o => ({type:'courte', ...o})),
+    ...ASSOC.map(o => ({type:'assoc', ...o}))
+  ]);
+  idx = 0; resultats = [];
+  $('accueil').style.display = 'none'; $('zoneFin').style.display = 'none'; $('zoneQuiz').style.display = 'block';
+  afficher();
+}
+
+function afficher(){
+  const Q = liste[idx];
+  etat = {};
+  $('progres').style.width = (idx / liste.length * 100) + '%';
+  $('numQ').textContent = `Question ${idx + 1} / ${liste.length}`;
+  const total = resultats.reduce((s, r) => s + r.pts, 0);
+  $('pointsQ').textContent = `Score : ${arrondi(total)} / ${idx}`;
+  $('typeQ').textContent = NOMS[Q.type];
+  $('enonce').innerHTML = fr(Q.q);
+  $('retro').className = 'retro'; $('retro').innerHTML = '';
+  $('btnSuivant').style.display = 'none';
+  $('btnValider').style.display = '';
+  const corps = $('corpsQ'); corps.innerHTML = '';
+
+  if(Q.type === 'qcm'){
+    $('btnValider').style.display = 'none';
+    const box = document.createElement('div'); box.className = 'choix';
+    melanger(Q.c.map((t, i) => ({t, bon: i === 0}))).forEach(ch => {
+      const b = document.createElement('button'); b.innerHTML = fr(ch.t); b.dataset.bon = ch.bon;
+      b.onclick = () => corrigerQCM(b, box); box.appendChild(b);
+    });
+    corps.appendChild(box);
+  }
+
+  if(Q.type === 'courte'){
+    corps.innerHTML = '<div class="courte"><input id="rep" type="text" inputmode="decimal" autocomplete="off" placeholder="Ta réponse"></div>';
+    $('btnValider').disabled = false;
+    $('rep').addEventListener('keydown', e => { if(e.key === 'Enter') $('btnValider').click(); });
+    setTimeout(() => $('rep').focus(), 50);
+  }
+
+  if(Q.type === 'assoc'){
+    corps.innerHTML = '<p class="aide">Clique sur un élément de gauche, puis sur l’élément de droite qui lui correspond. Clique de nouveau sur un élément pour défaire la paire.</p>';
+    etat = {gauche:null, paires:{}};
+    const grille = document.createElement('div'); grille.className = 'assoc';
+    const colG = document.createElement('div'); colG.className = 'col';
+    const colD = document.createElement('div'); colD.className = 'col';
+    Q.p.forEach((p, i) => {
+      const b = document.createElement('button'); b.innerHTML = fr(p[0]); b.dataset.i = i; b.dataset.cote = 'g';
+      b.onclick = () => clicAssoc(b); colG.appendChild(b);
+    });
+    melanger(Q.p.map((p, i) => ({t: p[1], i}))).forEach(o => {
+      const b = document.createElement('button'); b.innerHTML = fr(o.t); b.dataset.i = o.i; b.dataset.cote = 'd';
+      b.onclick = () => clicAssoc(b); colD.appendChild(b);
+    });
+    grille.append(colG, colD); corps.appendChild(grille);
+    $('btnValider').disabled = true;
+  }
+}
+
+function corrigerQCM(btn, box){
+  const Q = liste[idx];
+  const ok = btn.dataset.bon === 'true';
+  box.querySelectorAll('button').forEach(b => { b.disabled = true; if(b.dataset.bon === 'true') b.classList.add('bon'); });
+  if(!ok) btn.classList.add('mauvais');
+  terminer(ok ? 1 : 0, Q);
+}
+
+function corrigerCourte(){
+  const Q = liste[idx];
+  const val = lireNombre($('rep').value);
+  if(isNaN(val)){ $('rep').focus(); $('rep').style.borderColor = 'var(--rouge)'; return; }
+  const ok = Math.abs(val - Q.r) < 0.001;
+  $('rep').disabled = true; $('rep').classList.add(ok ? 'bon' : 'mauvais');
+  terminer(ok ? 1 : 0, Q, ok ? '' : `Réponse attendue : <strong>${String(Q.r).replace('.', ',')}</strong><br>`);
+}
+
+function rafraichirAssoc(){
+  const Q = liste[idx];
+  const boutons = $('corpsQ').querySelectorAll('.assoc button');
+  const gaucheVersCouleur = {}; let n = 0;
+  Object.keys(etat.paires).forEach(g => gaucheVersCouleur[g] = n++);
+  boutons.forEach(b => {
+    b.classList.remove('sel'); b.style.borderColor = ''; b.style.background = '';
+    const tag = b.querySelector('.tag'); if(tag) tag.remove();
+    let k = null;
+    if(b.dataset.cote === 'g' && etat.paires[b.dataset.i] !== undefined) k = gaucheVersCouleur[b.dataset.i];
+    if(b.dataset.cote === 'd'){
+      const g = Object.keys(etat.paires).find(g => etat.paires[g] == b.dataset.i);
+      if(g !== undefined) k = gaucheVersCouleur[g];
+    }
+    if(k !== null){
+      const c = COULEURS[k % COULEURS.length];
+      b.style.borderColor = c;
+      b.insertAdjacentHTML('afterbegin', `<span class="tag" style="background:${c}">${k + 1}</span>`);
+    }
+    if(b.dataset.cote === 'g' && etat.gauche === b.dataset.i) b.classList.add('sel');
+  });
+  $('btnValider').disabled = Object.keys(etat.paires).length !== Q.p.length;
+}
+
+function clicAssoc(b){
+  const i = b.dataset.i;
+  if(b.dataset.cote === 'g'){
+    if(etat.paires[i] !== undefined){ delete etat.paires[i]; etat.gauche = null; }
+    else etat.gauche = (etat.gauche === i ? null : i);
+  } else {
+    const g = Object.keys(etat.paires).find(g => etat.paires[g] == i);
+    if(g !== undefined) delete etat.paires[g];
+    else if(etat.gauche !== null){ etat.paires[etat.gauche] = i; etat.gauche = null; }
+  }
+  rafraichirAssoc();
+}
+
+function corrigerAssoc(){
+  const Q = liste[idx];
+  let bons = 0;
+  $('corpsQ').querySelectorAll('.assoc button').forEach(b => {
+    b.disabled = true;
+    let ok;
+    if(b.dataset.cote === 'g') ok = etat.paires[b.dataset.i] == b.dataset.i;
+    else { const g = Object.keys(etat.paires).find(g => etat.paires[g] == b.dataset.i); ok = g == b.dataset.i; }
+    b.style.borderColor = ''; b.classList.add(ok ? 'bon' : 'mauvais');
+    if(b.dataset.cote === 'g' && ok) bons++;
+  });
+  const corrige = Q.p.map(p => `${fr(p[0])} → ${fr(p[1])}`).join('<br>');
+  terminer(bons / Q.p.length, Q, bons < Q.p.length ? `Paires réussies : ${bons} / ${Q.p.length}<br><u>Bonnes associations</u> :<br>${corrige}<br>` : '');
+}
+
+function terminer(pts, Q, extra = ''){
+  resultats.push({q: Q.q, type: Q.type, pts});
+  const r = $('retro');
+  r.className = 'retro ' + (pts === 1 ? 'ok' : pts === 0 ? 'non' : 'partiel');
+  r.innerHTML = `<span class="titre">${pts === 1 ? 'Bonne réponse !' : pts === 0 ? 'Ce n’est pas la bonne réponse.' : 'En partie réussi.'}</span>${extra}${fr(Q.e)}`;
+  $('btnValider').style.display = 'none';
+  $('btnSuivant').style.display = '';
+  $('btnSuivant').textContent = idx === liste.length - 1 ? 'Voir mon résultat →' : 'Question suivante →';
+  $('btnSuivant').focus();
+}
+
+const arrondi = x => Math.round(x * 100) / 100;
+
+function fin(){
+  $('zoneQuiz').style.display = 'none'; $('zoneFin').style.display = 'block';
+  const total = resultats.reduce((s, r) => s + r.pts, 0);
+  const pct = total / liste.length * 100;
+  $('scoreFinal').textContent = `${String(arrondi(total)).replace('.', ',')} / ${liste.length}  (${Math.round(pct)} %)`;
+  $('msgFinal').textContent = pct >= 90 ? 'Excellent ! Tu maîtrises les coniques.'
+    : pct >= 75 ? 'Très bien ! Revois les questions manquées.'
+    : pct >= 60 ? 'Bon travail, mais certaines notions sont à revoir dans tes notes de cours.'
+    : 'Reprends tes notes de cours et refais le quiz.';
+  const parType = {};
+  resultats.forEach(r => { parType[r.type] = parType[r.type] || {s:0, n:0}; parType[r.type].s += r.pts; parType[r.type].n++; });
+  $('detailTypes').innerHTML = Object.keys(NOMS).map(t => parType[t]
+    ? `<span class="type" style="margin-right:6px">${NOMS[t]} : ${String(arrondi(parType[t].s)).replace('.', ',')} / ${parType[t].n}</span>` : '').join('');
+  const tb = $('tableau').querySelector('tbody'); tb.innerHTML = '';
+  resultats.forEach((r, i) => {
+    const cl = r.pts === 1 ? 'pt-ok' : r.pts === 0 ? 'pt-non' : 'pt-part';
+    tb.insertAdjacentHTML('beforeend', `<tr><td>${i + 1}</td><td>${fr(r.q)}</td><td class="${cl}">${String(arrondi(r.pts)).replace('.', ',')}</td></tr>`);
+  });
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+$('btnDebut').onclick = demarrer;
+$('btnRecommencer').onclick = demarrer;
+$('btnValider').onclick = () => {
+  const t = liste[idx].type;
+  if(t === 'courte') corrigerCourte();
+  if(t === 'assoc') corrigerAssoc();
+};
+$('btnSuivant').onclick = () => { idx++; if(idx < liste.length) afficher(); else fin(); };
+</script>
+</body>
+</html>
